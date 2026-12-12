@@ -1,6 +1,11 @@
 import type { Trip } from '../data/types';
 import { readPrivateRecapSource } from './private-recap-source.mjs';
 
+const publicRecaps = import.meta.glob<unknown>('../../itineraries/*/recap.public.json', {
+  eager: true,
+  import: 'default',
+});
+
 type RecapParagraph = string | (string | { label: string; mapQuery: string })[];
 
 export interface TripRecapDay {
@@ -12,6 +17,7 @@ export interface TripRecapDay {
 }
 
 export interface TripRecap {
+  visibility: 'public' | 'private';
   state: 'draft' | 'ready';
   days: TripRecapDay[];
 }
@@ -39,19 +45,24 @@ function isCalendarDate(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-/** Read private content on the server only, without including it in the import graph. */
-export function readPrivateTripRecap(trip: RecapTrip): TripRecap | undefined {
-  const source = readPrivateRecapSource(trip.slug);
-  if (source === undefined) return undefined;
-
+/** Load the approved snapshot unless the server explicitly opted into local content. */
+export function readTripRecap(trip: RecapTrip): TripRecap | undefined {
+  const privateSource = readPrivateRecapSource(trip.slug);
+  const visibility = privateSource === undefined ? 'public' : 'private';
   const invalid: (property: string, constraint: string) => never = (property, constraint) => {
-    throw new Error(`Invalid private recap for "${trip.slug}" (${property}): ${constraint}.`);
+    throw new Error(`Invalid ${visibility} recap for "${trip.slug}" (${property}): ${constraint}.`);
   };
+
   let data: unknown;
-  try {
-    data = JSON.parse(source);
-  } catch {
-    invalid('file', 'expected valid JSON');
+  if (privateSource === undefined) {
+    data = publicRecaps[`../../itineraries/${trip.slug}/recap.public.json`];
+    if (data === undefined) return undefined;
+  } else {
+    try {
+      data = JSON.parse(privateSource);
+    } catch {
+      invalid('file', 'expected valid JSON');
+    }
   }
   if (!isRecord(data)) invalid('file', 'expected an object');
   const { state, days: rawDays } = data;
@@ -100,5 +111,5 @@ export function readPrivateTripRecap(trip: RecapTrip): TripRecap | undefined {
     return result;
   });
 
-  return { state, days };
+  return { visibility, state, days };
 }

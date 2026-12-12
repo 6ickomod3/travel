@@ -43,9 +43,11 @@ Keep one card per trip and preserve the existing itinerary URL and day
 fragments. A recap is a separate `recap/` page under the same trip slug.
 Both pages show ordinary links to the two views near the top, with the current
 view indicated. Without a recap, the trip opens the plan. During drafting,
-the local card links to the draft separately; once the owner marks it ready,
-the card opens the recap. Writing a recap does not change trip-completion
-status, and a ready local recap is still private.
+the card links separately to the recap. The card opens a recap that the owner
+marks ready. Readiness and visibility are independent. The public site uses
+an explicitly approved excerpt, which can be in progress, while the local
+preview prefers the private draft. Recap edits do not change trip-completion
+status.
 
 Record each actual day once, in date order. Use its known stops for the compact
 route and link them to the day entry; retain unresolved details as labeled

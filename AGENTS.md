@@ -364,6 +364,10 @@ Keep the implementation contracts below aligned with that guide.
   `.local/trips/<slug>/recap/`. Record edited daily content in `recap.json`
   from the user's account and preserve the original plan as a separate view.
   Keep private recap material out of Git, `public/`, and ordinary builds.
+- Store the exact owner-approved public recap excerpt in
+  `itineraries/<slug>/recap.public.json`. Record its scope and source in the
+  trip history. Public snapshots can be approved before the trip recap is
+  complete.
 - For a submission containing private booking material, preserve the full
   original in ignored private storage. A public excerpt must contain only
   details explicitly authorized for publication and be labeled as an excerpt
@@ -383,7 +387,8 @@ Keep the implementation contracts below aligned with that guide.
   narrow mobile viewport when layout changes. Use focused checks.
 - The local-only `pnpm recap:build` writes to `.local/recap-preview/`
   and `pnpm recap:preview` serves that build on `127.0.0.1:4323`.
-  Normal builds do not read the private input or generate recap routes.
+  Ordinary builds discover the approved public recap files and exclude
+  private drafts. The local recap preview prefers the private draft.
 - Preserve the existing GitHub Actions Pages workflow. Any public release
   requires fresh authorization for the exact content being released. Keep
   private recap material out of Git and public deployments.

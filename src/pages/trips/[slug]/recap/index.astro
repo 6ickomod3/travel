@@ -2,11 +2,11 @@
 import TripRecap from '../../../../components/TripRecap.astro';
 import { trips } from '../../../../data/trips';
 import type { Trip } from '../../../../data/types';
-import { readPrivateTripRecap, type TripRecap as Recap } from '../../../../lib/private-recaps';
+import { readTripRecap, type TripRecap as Recap } from '../../../../lib/trip-recaps';
 
 export function getStaticPaths() {
   return trips.flatMap(trip => {
-    const recap = readPrivateTripRecap(trip);
+    const recap = readTripRecap(trip);
     return recap ? [{ params: { slug: trip.slug }, props: { trip, recap } }] : [];
   });
 }

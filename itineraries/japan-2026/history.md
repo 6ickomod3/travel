@@ -2305,3 +2305,11 @@ when a source explicitly resolves or changes a decision.
   implementation is ready for the authorized Pages release; post-commit
   checks belong in ignored
   `.local/trips/japan-2026/review/2026-11-10-airport-bus-release.md`.
+- December 11, 2026: the owner requested that the travel recap be visible
+  on the public site and published from `main`. The reviewed excerpt
+  `recap.public.json` covers November 13 and 14. It draws on the user's
+  private daily recollections and the restaurant correction, with checked
+  place names, Google Maps links, and labeled rail uncertainties. The
+  public narrative refers to the travel companion generically and keeps
+  the drugstore visit as a shopping detail. The private source records and
+  the original recap draft stay in ignored local storage.

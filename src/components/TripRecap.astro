@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Icon from './Icon.astro';
 import TripViewNav from './TripViewNav.astro';
 import type { Trip } from '../data/types';
-import type { TripRecap } from '../lib/private-recaps';
+import type { TripRecap } from '../lib/trip-recaps';
 import { durationDays, formatDate, formatDateRange, formatTripLabel } from '../lib/trips';
 import { withBase } from '../lib/urls';
 
@@ -38,7 +38,9 @@ const routeSummary = routeDays.length > 1
   title={`${tripLabel} · ${pageTitle} | The Journey Atlas`}
   description={text(`${tripLabel} 的旅行回顾。`, `Travel memories from ${tripLabel}.`)}
 >
-  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <Fragment slot="head">
+    {recap.visibility === 'private' && <meta name="robots" content="noindex, nofollow" />}
+  </Fragment>
   <div class="trip-recap" data-trip-recap={trip.slug} data-recap-state={recap.state}>
     <div class="trip-breadcrumb container">
       <a href={`${withBase()}#collection`}><Icon name="arrow-left" size={14} /> {text('旅行列表', 'Trips')}</a>

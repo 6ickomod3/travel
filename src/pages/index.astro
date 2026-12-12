@@ -7,7 +7,7 @@ import VisitedAtlas from '../components/VisitedAtlas.astro';
 import { trips, tripCollection } from '../data/trips';
 import { aggregateVisitedAtlas, compareTripEntries, formatDateRange, formatTripLabel, isPlaceholderTrip, selectNextTrip } from '../lib/trips';
 import { toTripPreview } from '../lib/trip-previews';
-import { readPrivateTripRecap } from '../lib/private-recaps';
+import { readTripRecap } from '../lib/trip-recaps';
 import { tripRecapUrl, withBase } from '../lib/urls';
 import { getImageCredit, getLicensedImageCredit } from '../lib/image-credits';
 
@@ -30,7 +30,10 @@ const collectionCredits = [...new Set(orderedTrips.map(trip => trip.cover))].fla
       {orderedTrips.map((trip) => {
         const placeholder = isPlaceholderTrip(trip);
         const isZh = trip.language === 'zh-CN';
-        const recap = placeholder ? undefined : readPrivateTripRecap(trip);
+        const recap = placeholder ? undefined : readTripRecap(trip);
+        const recapLabel = recap?.visibility === 'private'
+          ? (isZh ? '查看回顾草稿' : 'View recap draft')
+          : (isZh ? '查看回顾' : 'View recap');
         const recapUrl = tripRecapUrl(trip.slug);
         const tripUrl = recap?.state === 'ready' ? recapUrl : withBase(`trips/${trip.slug}/`);
         const image = getImageCredit(trip.cover);
@@ -40,7 +43,7 @@ const collectionCredits = [...new Set(orderedTrips.map(trip => trip.cover))].fla
             <div class="trip-card-meta"><span>{formatTripLabel(trip)}</span><TripStatus trip={trip} /></div>
             <h3><a href={tripUrl} data-astro-prefetch><span>{trip.title}</span><Icon name="arrow-up-right" size={18} /></a></h3>
             <p class="trip-card-date">{placeholder ? `${trip.year} · ${isZh ? '日期待定' : 'Dates to be decided'}` : formatDateRange(trip, isZh ? 'zh-CN' : 'en-US')}</p>
-            {recap?.state === 'draft' && <a class="trip-card-recap" href={recapUrl}>{isZh ? '查看回顾草稿' : 'View recap draft'} <Icon name="arrow-up-right" size={13} /></a>}
+            {recap?.state === 'draft' && <a class="trip-card-recap" href={recapUrl}>{recapLabel} <Icon name="arrow-up-right" size={13} /></a>}
           </div>
         </article>;
       })}
