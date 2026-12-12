@@ -69,7 +69,33 @@ pnpm build
 pnpm preview
 ```
 
+## Private recap and local preview
+
+The public [GitHub Pages site](https://6ickomod3.github.io/travel/) serves
+approved trip material. Use the local preview on `127.0.0.1` for private
+recaps. Keep personal photos and recap drafts in `.local/trips/<slug>/recap/`,
+which is ignored by Git and excluded from ordinary builds.
+
+```sh
+pnpm recap:build
+pnpm recap:preview
+```
+
+Open [the Japan recap](http://127.0.0.1:4323/travel/trips/japan-2026/recap/)
+on the same Mac. Rebuild after editing `recap.json`. This private build writes
+only to `.local/recap-preview/`; the local server serves generated pages, not
+the raw notes or originals. An ordinary build neither reads private data nor
+adds recap links or pages.
+
+Keep the existing itinerary address. Each trip can have a separate `recap/`
+page with the same trip identity and links between views. The collection keeps
+one card per trip. A draft has a secondary link; a ready recap becomes the
+card's opening view in the private preview.
+
 ## Publish with GitHub Pages
+
+Use these instructions when the owner approves the exact content for public
+release.
 
 The repository is [6ickomod3/travel](https://github.com/6ickomod3/travel).
 

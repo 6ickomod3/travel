@@ -1,0 +1,29 @@
+---
+import type { Trip } from '../data/types';
+import { tripRecapUrl, withBase } from '../lib/urls';
+
+interface Props {
+  trip: Trip;
+  current: 'plan' | 'recap';
+}
+const { trip, current } = Astro.props;
+const isZh = trip.language === 'zh-CN';
+const planPath = `trips/${trip.slug}/`;
+---
+
+<nav class="trip-view-nav container" aria-label={isZh ? '旅程页面' : 'Trip views'}>
+  <a href={tripRecapUrl(trip.slug)} aria-current={current === 'recap' ? 'page' : undefined}>
+    {isZh ? '回顾' : 'Recap'}
+  </a>
+  <a href={withBase(planPath)} aria-current={current === 'plan' ? 'page' : undefined}>
+    {isZh ? '原行程' : 'Original itinerary'}
+  </a>
+</nav>
+
+<style>
+  .trip-view-nav { display: flex; gap: 24px; align-items: flex-end; border-bottom: 1px solid var(--line); }
+  .trip-view-nav a { display: inline-flex; min-height: 44px; padding: 0 3px; align-items: center; border-bottom: 2px solid transparent; color: var(--ink-soft); font-size: 14px; font-weight: 500; }
+  .trip-view-nav a:hover { color: var(--accent-deep); }
+  .trip-view-nav a[aria-current='page'] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 700; }
+  @media print { .trip-view-nav { display: none; } }
+</style>

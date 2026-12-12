@@ -1,0 +1,17 @@
+---
+import TripRecap from '../../../../components/TripRecap.astro';
+import { trips } from '../../../../data/trips';
+import type { Trip } from '../../../../data/types';
+import { readPrivateTripRecap, type TripRecap as Recap } from '../../../../lib/private-recaps';
+
+export function getStaticPaths() {
+  return trips.flatMap(trip => {
+    const recap = readPrivateTripRecap(trip);
+    return recap ? [{ params: { slug: trip.slug }, props: { trip, recap } }] : [];
+  });
+}
+
+interface Props { trip: Trip; recap: Recap; }
+const { trip, recap } = Astro.props;
+---
+<TripRecap trip={trip} recap={recap} />

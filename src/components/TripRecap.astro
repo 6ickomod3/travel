@@ -1,0 +1,180 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from './Icon.astro';
+import TripViewNav from './TripViewNav.astro';
+import type { Trip } from '../data/types';
+import type { TripRecap } from '../lib/private-recaps';
+import { durationDays, formatDate, formatDateRange, formatTripLabel } from '../lib/trips';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  trip: Trip;
+  recap: TripRecap;
+}
+const { trip, recap } = Astro.props;
+const isZh = trip.language === 'zh-CN';
+const locale = isZh ? 'zh-CN' : 'en';
+const datesLocale = isZh ? 'zh-CN' : 'en-US';
+const text = (zh: string, en: string) => isZh ? zh : en;
+const tripLabel = formatTripLabel(trip);
+const dateRange = formatDateRange(trip, datesLocale);
+const pageTitle = text('旅行回顾', 'Trip recap');
+const shortDate = (date: string) => formatDate(date, {}, datesLocale);
+const dayHeading = (date: string) => formatDate(date, { weekday: 'long' }, datesLocale);
+const dayAnchor = (date: string) => `recap-day-${date}`;
+const days = [...recap.days].sort((a, b) => a.date.localeCompare(b.date));
+const totalDays = durationDays(trip);
+const routeDays = days.filter(day => day.stops.length > 0);
+const firstRoute = routeDays[0]?.stops.map(stop => stop.name) ?? [];
+const routeSummary = routeDays.length > 1
+  ? text(`已记录 ${routeDays.length} 天路线`, `${routeDays.length} days of travel recorded`)
+  : firstRoute.length > 3
+    ? `${firstRoute[0]} → … → ${firstRoute.at(-1)}`
+    : firstRoute.join(' → ');
+---
+
+<Layout
+  lang={locale}
+  title={`${tripLabel} · ${pageTitle} | The Journey Atlas`}
+  description={text(`${tripLabel} 的旅行回顾。`, `Travel memories from ${tripLabel}.`)}
+>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <div class="trip-recap" data-trip-recap={trip.slug} data-recap-state={recap.state}>
+    <div class="trip-breadcrumb container">
+      <a href={`${withBase()}#collection`}><Icon name="arrow-left" size={14} /> {text('旅行列表', 'Trips')}</a>
+      <span aria-hidden="true">/</span>
+      <span>{tripLabel}</span>
+    </div>
+    <TripViewNav trip={trip} current="recap" />
+
+    <div class="recap-content container">
+      <header class="recap-header">
+        <div>
+          <p class="eyebrow recap-identity"><span class="tiny-star" aria-hidden="true">✳</span> {tripLabel}</p>
+          <h1>{pageTitle}</h1>
+          <p class="recap-date"><Icon name="calendar" size={16} /> {dateRange}</p>
+        </div>
+        {recap.state === 'draft' && <div class="recap-progress" data-recap-progress>
+          <p class="recap-status"><span class="status-dot" aria-hidden="true"></span>{text('整理中', 'Draft')}</p>
+          <p>{text('已记录', 'Recorded')} <strong>{days.length}/{totalDays}</strong> {text('天', 'days')}</p>
+        </div>}
+      </header>
+
+      {routeDays.length > 0 && <details class="recap-route" data-recap-route>
+        <summary>
+          <Icon name="map" size={21} class="recap-route-icon" />
+          <span class="recap-route-summary">
+            <strong>{text('实际路线', 'Actual route')}</strong>
+            <span>{routeSummary}</span>
+          </span>
+          <Icon name="chevron-down" size={16} class="recap-chevron" />
+        </summary>
+        <ul class="recap-route-days" role="list">
+          {routeDays.map(day => <li>
+            <a href={`#${dayAnchor(day.date)}`}>
+              <time datetime={day.date}>{shortDate(day.date)}</time>
+              <span class="recap-stop-names">{day.stops.map((stop, i) =>
+                <>{i > 0 && <span class="recap-route-arrow"> → </span>}{stop.name}</>
+              )}</span>
+              <Icon name="arrow-down" size={14} />
+            </a>
+          </li>)}
+        </ul>
+      </details>}
+
+      <section class="recap-log" aria-labelledby="recap-log-title">
+        <h2 id="recap-log-title">{text('逐日回顾', 'Day by day')}</h2>
+        <ol class="recap-days" role="list">
+          {days.map(day => <li>
+            <article class="recap-day" id={dayAnchor(day.date)} data-recap-day={day.date} aria-labelledby={`${dayAnchor(day.date)}-title`}>
+              <header>
+                <time datetime={day.date}>{dayHeading(day.date)}</time>
+                <h3 id={`${dayAnchor(day.date)}-title`}>{day.title}</h3>
+              </header>
+              <div class="recap-day-copy">
+                {day.paragraphs.map(paragraph => <p>{typeof paragraph === 'string' ? paragraph : paragraph.map(part =>
+                  typeof part === 'string' ? part : <a
+                    class="recap-map-link"
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(part.mapQuery)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={text(`${part.label}（Google 地图）`, `${part.label} (Google Maps)`)}
+                  >{part.label}<Icon name="external" size={13} /></a>
+                )}</p>)}
+              </div>
+              {(day.notes?.length ?? 0) > 0 && <dl class="recap-notes" data-recap-notes>
+                {day.notes?.map(note => <div>
+                  <dt>{note.label}</dt>
+                  <dd>{note.text}</dd>
+                </div>)}
+              </dl>}
+            </article>
+          </li>)}
+        </ol>
+      </section>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .recap-content { max-width: 860px; padding-block: clamp(32px, 5vw, 62px) 72px; }
+  .recap-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 20px 28px; padding-bottom: clamp(25px, 4vw, 36px); border-bottom: 1px solid var(--line); }
+  .recap-identity { color: var(--ink-soft); letter-spacing: .08em; font-size: 12px; }
+  .recap-header h1 { margin-block: 12px 14px; font-family: var(--serif); font-size: clamp(46px, 7vw, 78px); line-height: 1.08; overflow-wrap: anywhere; }
+  .recap-header h1:lang(zh-CN) { font-size: clamp(38px, 6.1vw, 63px); line-height: 1.25; }
+  .recap-date { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 14px; }
+  .recap-progress { display: grid; gap: 5px; min-width: 146px; padding: 11px 16px; border-radius: 5px; background: var(--paper-deep); font-size: 13px; color: var(--ink-soft); }
+  .recap-status { display: flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; }
+  .recap-progress strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .recap-route { margin-top: 26px; border: 1px solid var(--line); border-radius: 6px; background: #fbfaf5; }
+  .recap-route > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: 56px; gap: 12px; padding: 14px 18px; cursor: pointer; list-style: none; }
+  .recap-route > summary::-webkit-details-marker { display: none; }
+  .recap-route > summary:focus-visible { outline-offset: -4px; }
+  .recap-route :global(.recap-route-icon) { color: var(--accent-deep); }
+  .recap-route :global(.recap-chevron) { color: var(--ink-soft); }
+  .recap-route[open] :global(.recap-chevron) { transform: rotate(180deg); }
+  .recap-route-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; overflow-wrap: anywhere; }
+  .recap-route-summary strong { font-size: 15px; }
+  .recap-route-summary > span { color: var(--ink-soft); font-size: 13px; }
+  .recap-route-days { margin: 0; padding: 0 18px 7px; list-style: none; }
+  .recap-route-days > li { border-top: 1px solid var(--line); }
+  .recap-route-days a { display: grid; grid-template-columns: minmax(70px, max-content) minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding-block: 7px; font-size: 14px; }
+  .recap-route-days a:hover { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 4px; }
+  .recap-route-days time, .recap-route-arrow { color: var(--ink-soft); }
+  .recap-stop-names { overflow-wrap: anywhere; }
+  .recap-log { margin-top: 38px; }
+  .recap-log h2 { font-family: var(--serif); font-size: clamp(27px, 4vw, 37px); line-height: 1.2; margin-bottom: 18px; }
+  .recap-days { display: grid; gap: 18px; padding: 0; margin: 0; list-style: none; }
+  .recap-day { padding: clamp(20px, 4vw, 38px); border: 1px solid var(--line); border-radius: 6px; background: #fbfaf5; scroll-margin-top: 22px; }
+  .recap-day:target { border-color: var(--accent-deep); }
+  .recap-day time { color: var(--accent-deep); font-size: 13px; font-weight: 600; }
+  .recap-day h3 { font-family: var(--serif); font-size: clamp(25px, 4.7vw, 41px); line-height: 1.28; margin-top: 7px; overflow-wrap: anywhere; }
+  .recap-day h3:lang(zh-CN) { font-size: clamp(20px, 3.6vw, 30px); line-height: 1.5; }
+  .recap-day-copy { max-width: 68ch; margin-top: 18px; font-size: 16px; line-height: 1.85; overflow-wrap: anywhere; }
+  .recap-day-copy > p + p { margin-top: 13px; }
+  .recap-map-link { color: var(--accent-deep); text-decoration: underline; text-underline-offset: .2em; }
+  .recap-map-link :global(svg) { display: inline-block; margin-inline-start: .25em; vertical-align: -.1em; }
+  .recap-notes { display: grid; gap: 10px; max-width: 68ch; margin: 22px 0 0; padding: 13px 16px; border-inline-start: 2px solid var(--pending); background: var(--pending-soft); border-radius: 0 4px 4px 0; overflow-wrap: anywhere; }
+  .recap-notes dt { color: var(--pending); font-size: 12px; font-weight: 700; }
+  .recap-notes dd { margin: 3px 0 0; font-size: 14px; line-height: 1.7; }
+
+  @media (max-width: 600px) {
+    .recap-content { padding-bottom: 46px; }
+    .recap-header { display: grid; gap: 18px; }
+    .recap-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; width: fit-content; min-width: 0; padding: 7px 11px; }
+    .recap-route { margin-top: 20px; }
+    .recap-route > summary { padding-inline: 13px; gap: 9px; }
+    .recap-route-summary { display: grid; }
+    .recap-route-days { padding-inline: 13px; }
+    .recap-route-days a { grid-template-columns: minmax(46px, max-content) minmax(0, 1fr) auto; gap: 8px; font-size: 13px; }
+    .recap-log { margin-top: 29px; }
+    .recap-day-copy { font-size: 15px; }
+  }
+  @media print {
+    .recap-content { padding-block: 18px 0; }
+    .recap-route, .recap-day, .recap-notes, .recap-progress { background: none; }
+    .recap-route::details-content { display: block; content-visibility: visible; }
+    .recap-route :global(.recap-chevron) { display: none; }
+    .recap-notes { break-inside: avoid; }
+  }
+</style>

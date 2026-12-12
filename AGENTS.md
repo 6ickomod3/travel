@@ -13,8 +13,9 @@
 ## Purpose
 
 The Journey Atlas is an evergreen personal travel website for practical trip planning.
-The user owns the repository at https://github.com/6ickomod3/travel and publishes
-the site at https://6ickomod3.github.io/travel/ using GitHub Pages.
+The user owns the repository at https://github.com/6ickomod3/travel. GitHub
+Pages serves the authorized public site at https://6ickomod3.github.io/travel/.
+Preview private recaps on `127.0.0.1`.
 
 - Each trip owns its current content, source submissions, and English decision
   history under `itineraries/<slug>/`. Read that trip's `history.md` before
@@ -359,6 +360,10 @@ Keep the implementation contracts below aligned with that guide.
   Private originals and reservation documents belong in ignored
   `.local/trips/<slug>/` storage. Do not commit or publish private codes or
   documents. Ignored files need a separate private backup when required.
+- Keep private recap submissions, working notes, and personal photos in
+  `.local/trips/<slug>/recap/`. Record edited daily content in `recap.json`
+  from the user's account and preserve the original plan as a separate view.
+  Keep private recap material out of Git, `public/`, and ordinary builds.
 - For a submission containing private booking material, preserve the full
   original in ignored private storage. A public excerpt must contain only
   details explicitly authorized for publication and be labeled as an excerpt
@@ -376,6 +381,10 @@ Keep the implementation contracts below aligned with that guide.
   the focused weather tests.
 - Verify the changed pages and relevant controls in a browser, including a
   narrow mobile viewport when layout changes. Use focused checks.
-- Preserve the existing GitHub Actions Pages workflow. Push authorized site
-  updates to `main`, wait for the deployment, and verify the public URLs.
+- The local-only `pnpm recap:build` writes to `.local/recap-preview/`
+  and `pnpm recap:preview` serves that build on `127.0.0.1:4323`.
+  Normal builds do not read the private input or generate recap routes.
+- Preserve the existing GitHub Actions Pages workflow. Any public release
+  requires fresh authorization for the exact content being released. Keep
+  private recap material out of Git and public deployments.
 - Update this English context and README when project conventions change.

@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from './Icon.astro';
 import TripStatus from './TripStatus.astro';
+import TripViewNav from './TripViewNav.astro';
 import TravelMap from './TravelMap.astro';
 import TripFlights from './TripFlights.astro';
 import TripPlanning from './TripPlanning.astro';
@@ -23,8 +24,8 @@ import { withBase } from '../lib/urls';
 import { getImageCredit, getLicensedImageCredit } from '../lib/image-credits';
 import { getDiningBookings, getDiningReservationReminders } from '../lib/trip-dining';
 
-interface Props { trip: Trip; }
-const { trip } = Astro.props;
+interface Props { trip: Trip; hasRecap?: boolean; }
+const { trip, hasRecap = false } = Astro.props;
 const isZh = trip.language === 'zh-CN';
 const locale = isZh ? 'zh-CN' : 'en';
 const dateLocale = isZh ? 'zh-CN' : 'en-US';
@@ -86,6 +87,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
       <span aria-hidden="true">/</span>
       <span>{tripLabel}</span>
     </div>
+    {hasRecap && <TripViewNav trip={trip} current="plan" />}
 
     <section class:list={['trip-hero', 'container', { 'trip-hero-with-gallery': gallery.length > 0 }]} aria-labelledby="trip-title">
       <div class="trip-hero-copy">

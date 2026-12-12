@@ -3,6 +3,7 @@ import TripItinerary from '../../../components/TripItinerary.astro';
 import TripPlaceholder from '../../../components/TripPlaceholder.astro';
 import { tripCollection, type TripEntry } from '../../../data/trips';
 import { isPlaceholderTrip } from '../../../lib/trips';
+import { readPrivateTripRecap } from '../../../lib/private-recaps';
 
 export function getStaticPaths() {
   return tripCollection.map(trip => ({
@@ -12,7 +13,8 @@ export function getStaticPaths() {
 }
 interface Props { trip: TripEntry; }
 const { trip } = Astro.props;
+const hasRecap = !isPlaceholderTrip(trip) && Boolean(readPrivateTripRecap(trip));
 ---
 {isPlaceholderTrip(trip)
   ? <TripPlaceholder trip={trip} />
-  : <TripItinerary trip={trip} />}
+  : <TripItinerary trip={trip} hasRecap={hasRecap} />}

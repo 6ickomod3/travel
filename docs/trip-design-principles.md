@@ -37,6 +37,22 @@ an empty atlas has an honest empty state. Optional routes and sights remain in
 their labeled alternatives. Planned stamp stops do not establish collection or
 pilgrimage eligibility.
 
+### Trip recaps
+
+Keep one card per trip and preserve the existing itinerary URL and day
+fragments. A recap is a separate `recap/` page under the same trip slug.
+Both pages show ordinary links to the two views near the top, with the current
+view indicated. Without a recap, the trip opens the plan. During drafting,
+the local card links to the draft separately; once the owner marks it ready,
+the card opens the recap. Writing a recap does not change trip-completion
+status, and a ready local recap is still private.
+
+Record each actual day once, in date order. Use its known stops for the compact
+route and link them to the day entry; retain unresolved details as labeled
+notes. A day without a report contributes neither a story nor a visited stop.
+Use one reading column on phones. Add a personal cover and selected stories
+when they are available; keep the daily log usable without photos.
+
 ## 3. Section order and disclosures
 
 Use the same order in trip navigation and page content, omitting empty sections:
