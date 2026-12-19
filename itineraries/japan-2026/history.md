@@ -2313,3 +2313,10 @@ when a source explicitly resolves or changes a decision.
   public narrative refers to the travel companion generically and keeps
   the drugstore visit as a shopping detail. The private source records and
   the original recap draft stay in ignored local storage.
+- December 18, 2026: the owner approved publishing the November 15 recap.
+  The public excerpt adds the reviewed Miyajima day and Hiroshima dinner,
+  based on the December 11 private recollection. It retains the verified
+  San-yo Main Line and ropeway sequence, landmark and restaurant map links,
+  and the firsthand account of the ceremony and shrine visit. It refers to
+  the travel companion generically. The approved scope is the November 15
+  text. The original recollection stays in ignored local storage.
