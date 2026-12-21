@@ -164,7 +164,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
             </button>
             <a class="city-map-link" href={`https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`} target="_blank" rel="noopener noreferrer">{text(`在地图中查看${stop.name}`, `View ${stop.name} in Google Maps`)} <Icon name="external" size={12} /></a>
           </div>)}
-          <p class="route-note">{text('连线示意行程顺序。铁路、巴士与古道的具体走法请结合每日安排和官方地图查看。', 'The lines show the order of destinations. Use the daily schedule and official maps for transport and walking details.')}</p>
+          <p class="route-note">{text('连线示意行程顺序。交通与步行的具体路线请查阅每日安排和官方地图。', 'The lines show the order of destinations. Use the daily schedule and official maps for transport and walking details.')}</p>
         </aside>
       </div>
     </section>
@@ -212,7 +212,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
     {hasCosts && <TripCosts stays={stays} sources={sources} travelers={trip.travelers} locale={locale} hasPreparations={hasPreparations} transport={trip.transport} ticketOptions={ticketOptions} budget={trip.budget} days={trip.days} diningOptions={trip.diningOptions} />}
     {sources.length > 0 && <TripSection id="sources" title={text('官方资料', 'Official sources')} class="trip-sources-section" locale={locale}>
       <span slot="summary">{sources.length} {text('条资料', sources.length === 1 ? 'source' : 'sources')}</span>
-      <p class="sources-intro">{text('景点、交通与古道的官方资料。', 'Official information for sights, transport, and trails.')}</p>
+      <p class="sources-intro">{text('景点、交通与步道的官方资料。', 'Official information for sights, transport, and trails.')}</p>
       <p class="sources-reference-note">{text(`链接中的列车时刻表日期是资料参考日期；列车、巴士与活动安排请按${dateRange}的实际出行日复核。行程中的参考班次不代表已经买票。`, 'Timetable dates identify the reference information. Recheck trains, buses, and event details for your travel dates; listed departures are not purchased tickets.')}</p>
       <ul class="official-source-list" data-source-catalog role="list">
         {sources.map(source => <li id={`source-${source.id}`}><a href={source.url} target="_blank" rel="noopener noreferrer"><span>{source.label}</span><Icon name="external" size={12} /></a></li>)}

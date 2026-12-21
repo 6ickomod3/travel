@@ -16,6 +16,7 @@ import type { Trip, TripDay, TripDayAlternative } from '../data/types';
 import { durationDays, formatDate, formatDateRange } from '../lib/trips';
 import { withBase } from '../lib/urls';
 import { scheduleRowId } from '../lib/trip-maps';
+import { activityPaymentLabel } from '../lib/trip-costs';
 import { routeMetrics } from '../lib/trip-route-options';
 import { linkedPlansForDate } from '../lib/trip-linked-plans';
 
@@ -28,6 +29,7 @@ const text = (zh: string, en: string) => isZh ? zh : en;
 const date = (value: string, options: Intl.DateTimeFormatOptions = {}) => formatDate(value, options, dateLocale);
 const dayNumber = (dayDate: string) => durationDays({ startDate: trip.startDate, endDate: dayDate });
 const number = (value: number) => new Intl.NumberFormat(dateLocale, { maximumFractionDigits: 1 }).format(value);
+const money = (value: number, currency: string) => new Intl.NumberFormat(dateLocale, { style: 'currency', currency }).format(value);
 const sources = trip.sources ?? [];
 const gallery = trip.gallery ?? [];
 const sights = trip.sights ?? [];
@@ -117,7 +119,15 @@ const isThisJapan = trip.slug === 'japan-2026';
             {day.schedule?.length ? <ol class="day-timeline" aria-label={text(`${date(day.date)}时间表`, `${date(day.date)} schedule`)} role="list">
               {day.schedule.map((item, scheduleIndex) => <li class:list={['timeline-entry', { 'timeline-entry-optional': item.optional }]} id={scheduleRowId(day.date, scheduleIndex, item.id)}>
                 <span class="timeline-time">{item.time}</span>
-                <div class="timeline-copy"><p class="timeline-title">{item.title}{item.optional && <span class="timeline-optional">{text('可选', 'Optional')}</span>}</p>{item.description && <p class="timeline-description">{item.description}</p>}<TripReferences sources={sourcesFor(item.sourceIds)} locale={locale} /></div>
+                <div class="timeline-copy">
+                  <p class="timeline-title">{item.title}{item.optional && <span class="timeline-optional">{text('可选', 'Optional')}</span>}{item.activityBooking && <BookingBadge status="booked" locale={locale} class="timeline-booking" />}</p>
+                  {item.description && <p class="timeline-description">{item.description}</p>}
+                  {item.activityBooking && <p class="timeline-description timeline-payment">
+                    {activityPaymentLabel(item.activityBooking.paymentStatus, locale)}
+                    {item.activityBooking.cost && <> · {item.activityBooking.cost.estimated && text('估算 ', 'Estimated ')}{money(item.activityBooking.cost.amount, item.activityBooking.cost.currency)}{text('（同行合计）', ' for the group')}</>}
+                  </p>}
+                  <TripReferences sources={sourcesFor(item.sourceIds)} locale={locale} />
+                </div>
               </li>)}
             </ol> : day.ideas.length > 0 && <><span class="day-ideas-title">{text('备选活动', 'Suggested activities')} · {cityName(day.destinationId).toUpperCase()}</span><ul class="day-ideas">{day.ideas.map(idea => <li>{idea}</li>)}</ul></>}
 
@@ -242,6 +252,7 @@ const isThisJapan = trip.slug === 'japan-2026';
   .daily-itinerary .timeline-time { display: block; padding-top: 2px; font-size: 12px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.8; overflow-wrap: anywhere; }
   .daily-itinerary .timeline-title { font-size: 15px; line-height: 1.8; font-weight: 600; }
   .daily-itinerary .timeline-description { margin-top: 6px; font-size: 13px; line-height: 1.95; color: var(--ink-soft); }
+  .timeline-title :global(.timeline-booking) { margin-inline-start: 9px; vertical-align: middle; }
   .daily-itinerary .timeline-optional { display: inline-block; margin-left: 9px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 3px; font-size: 10px; font-weight: 400; color: var(--ink-soft); background: var(--paper); vertical-align: middle; }
   .daily-itinerary .day-ideas-title { display: block; margin-top: 22px; color: var(--ink-soft); font-size: 11px; letter-spacing: 0; }
   .daily-itinerary .day-ideas { display: flex; flex-wrap: wrap; gap: 9px; margin: 10px 0 0; padding: 0; list-style: none; }

@@ -68,7 +68,7 @@ const transportReferences = transportReferenceIds.flatMap(id => { const source =
 <TripSection id="costs" title={text('费用', 'Costs')} open={false} class="trip-costs-section" locale={locale}>
   <Fragment slot="summary">
     {wholeBudget ? <span class="cost-section-whole" data-trip-budget-summary>
-      {wholeBudget.partySize}{text('人行程预算', ' travelers, trip estimate')} <span class="cost-section-amount">{money(wholeBudget.minimum, wholeBudget.currency)} – {money(wholeBudget.maximum, wholeBudget.currency)}</span> <span class="cost-section-code">{wholeBudget.currency}</span>
+      {wholeBudget.partySize}{text('人行程预算', ' travelers, trip estimate')} <span class="cost-section-amount">{money(wholeBudget.minimum, wholeBudget.currency)}{wholeBudget.minimum !== wholeBudget.maximum && <> – {money(wholeBudget.maximum, wholeBudget.currency)}</>}</span> <span class="cost-section-code">{wholeBudget.currency}</span>
       {budget?.suggestedReserve && <span class="cost-section-metric">{text('建议准备', 'Suggested reserve')} <span class="cost-section-amount">{money(budget.suggestedReserve.minimum, wholeBudget.currency)} – {money(budget.suggestedReserve.maximum, wholeBudget.currency)}</span></span>}
     </span> : <>
     {summaries.map(summary => <span class="cost-section-currency" data-cost-summary-currency={summary.currency}>

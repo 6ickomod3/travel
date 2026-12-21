@@ -258,7 +258,23 @@ for (const folder of folders) {
     checkSources(day.sourceIds, `${folder}/${date}`);
     checkSights(day.sightIds, `${folder}/${date}`);
     const mainScheduleIds = scheduleIds(day.schedule ?? [], `${folder}/${date} schedule`);
-    for (const alternative of day.alternatives ?? []) scheduleIds(alternative.schedule, `${folder}/${date}/${alternative.id} schedule`);
+    for (const item of day.schedule ?? []) {
+      const booking = item.activityBooking;
+      if (booking === undefined) continue;
+      const label = `${folder}/${date}/${item.id ?? item.title} activity booking`;
+      assert.ok(booking && typeof booking === 'object' && !Array.isArray(booking), `${label}: use a booking object`);
+      paymentStatus(booking.paymentStatus, label);
+      if (booking.cost !== undefined) {
+        assert.match(booking.cost.currency, /^[A-Z]{3}$/, `${label}: use an ISO currency`);
+        assert.ok(Number.isFinite(booking.cost.amount) && booking.cost.amount >= 0, `${label}: provide a nonnegative party total`);
+        assert.ok(booking.cost.estimated === undefined || booking.cost.estimated === true, `${label}: mark provisional amounts as estimated`);
+        if (trip.budget) assert.equal(booking.cost.currency, trip.budget.currency, `${label}: use the trip budget currency`);
+      }
+    }
+    for (const alternative of day.alternatives ?? []) {
+      scheduleIds(alternative.schedule, `${folder}/${date}/${alternative.id} schedule`);
+      assert.ok(alternative.schedule.every(item => item.activityBooking === undefined), `${folder}/${date}/${alternative.id}: keep confirmed activity bookings on the main schedule`);
+    }
     if (day.confirmedNotes !== undefined) {
       assert.ok(Array.isArray(day.confirmedNotes) && day.confirmedNotes.length && day.confirmedNotes.every(note => typeof note === 'string' && note.trim()), `${folder}/${date}: confirmed arrangements must contain text`);
     }

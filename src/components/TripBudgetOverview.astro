@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import type { TripBudget } from '../data/types';
-import { getTripBudget, paymentStatusLabel } from '../lib/trip-costs';
+import { activityPaymentLabel, getTripBudget, paymentStatusLabel } from '../lib/trip-costs';
 import { diningSectionId } from '../lib/trip-dining';
 
 interface Props {
@@ -17,9 +17,9 @@ const diningOrders = summary.diningBookings.filter(booking => booking.choice.cos
 ---
 <section class="trip-budget" id="cost-trip-budget" aria-labelledby="trip-budget-title" data-trip-budget>
   <h3 id="trip-budget-title">{text('行程总预算', 'Trip budget')} · {summary.partySize}{text('人', ' travelers')}</h3>
-  <p class="budget-basis">{text('订单金额、现场交通与未订项目预留；付款状态按各项记录。', 'Recorded orders, additional transport and allowances for unbooked plans. Payment status follows each record.')}</p>
+  <p class="budget-basis">{text('预算包含已知订单金额与各项预估费用。付款状态按各项记录。', 'The budget includes recorded orders and estimated expenses. Payment status follows each record.')}</p>
   <div class="budget-headline-grid">
-    <dl class="budget-headline"><dt>{text('当前预算', 'Current estimate')} <span>{plan.currency}</span></dt><dd class="budget-range"><span data-trip-budget-minimum>{money(summary.minimum)}</span><span aria-hidden="true">–</span><span data-trip-budget-maximum>{money(summary.maximum)}</span></dd></dl>
+    <dl class="budget-headline"><dt>{text('当前预算', 'Current estimate')} <span>{plan.currency}</span></dt><dd class="budget-range"><span data-trip-budget-minimum>{money(summary.minimum)}</span>{summary.minimum !== summary.maximum && <><span aria-hidden="true">–</span><span data-trip-budget-maximum>{money(summary.maximum)}</span></>}</dd></dl>
     {plan.suggestedReserve && <dl class="budget-headline budget-reserve"><dt>{text('建议准备', 'Suggested reserve')} <span>{plan.currency}</span></dt><dd class="budget-range"><span>{money(plan.suggestedReserve.minimum)}</span><span aria-hidden="true">–</span><span>{money(plan.suggestedReserve.maximum)}</span></dd></dl>}
   </div>
   <div class="budget-groups">
@@ -30,6 +30,7 @@ const diningOrders = summary.diningBookings.filter(booking => booking.choice.cos
         {summary.accommodationExtras > 0 && <div><dt>{text('预计另付住宿税', 'Estimated extra accommodation charges')}</dt><dd>{money(summary.accommodationExtras)}</dd></div>}
         {summary.ticketOrders > 0 && <div><dt><a href="#ticket-options-title">{text('已购交通票券', 'Purchased transport tickets')}</a></dt><dd>{money(summary.ticketOrders)}</dd></div>}
         {diningOrders.map(booking => <div><dt><a href={`#${booking.anchorId}`}>{booking.option.name}</a><small>{paymentStatusLabel(booking.choice.cost!.paymentStatus, locale)}</small></dt><dd>{money(booking.choice.cost!.amount)}</dd></div>)}
+        {summary.activityOrders.map(activity => <div><dt><a href={`#${activity.anchorId}`}>{activity.title}</a><small>{activityPaymentLabel(activity.paymentStatus, locale)}</small></dt><dd>{money(activity.cost.amount)}</dd></div>)}
         <div class="budget-subtotal"><dt>{text('订单与住宿税预算小计', 'Orders and estimated accommodation extras')}</dt><dd data-trip-budget-orders>{money(summary.ordersAndExtras)}</dd></div>
       </dl>
     </section>
@@ -42,9 +43,10 @@ const diningOrders = summary.diningBookings.filter(booking => booking.choice.cos
     </section>}
   </div>
   <p class="budget-base"><span>{text('订单、住宿税及另付交通', 'Orders, accommodation extras and additional transport')}</span><strong data-trip-budget-base>{money(summary.base)}</strong></p>
-  {plan.allowances.length > 0 && <section class="budget-allowances" aria-labelledby="budget-allowances-title">
-    <h4 id="budget-allowances-title">{text('未订餐饮与其他预留', 'Unbooked meals and other allowances')}</h4>
+  {(plan.allowances.length > 0 || summary.estimatedActivities.length > 0) && <section class="budget-allowances" aria-labelledby="budget-allowances-title">
+    <h4 id="budget-allowances-title">{text('费用预估与预留', 'Estimates and allowances')}</h4>
     <dl class="budget-lines">
+      {summary.estimatedActivities.map(activity => <div><dt><a href={`#${activity.anchorId}`}>{activity.title}</a><small>{text('已订，实际金额待核对', 'Booked, final price pending')} · {activityPaymentLabel(activity.paymentStatus, locale)}</small></dt><dd>{money(activity.cost.amount)}</dd></div>)}
       {plan.allowances.map(item => <div data-budget-allowance={item.id}>
         <dt>{item.date ? <a href={`#${diningSectionId(item.date)}`}>{item.label}</a> : item.label}{item.note && <small>{item.note}</small>}</dt>
         <dd>{allowanceRange(item.minimum, item.maximum)}</dd>
@@ -52,7 +54,7 @@ const diningOrders = summary.diningBookings.filter(booking => booking.choice.cos
       <div class="budget-subtotal"><dt>{text('预留小计', 'Allowance subtotal')}</dt><dd data-trip-budget-allowances>{allowanceRange(summary.allowanceMinimum, summary.allowanceMaximum)}</dd></div>
     </dl>
   </section>}
-  {summary.knownPaid !== undefined && <p class="budget-paid"><Icon name="check" size={16} /><span>{text('目前有明确付款记录', 'Explicit payment records so far')} <strong data-trip-budget-known-paid>{money(summary.knownPaid)}</strong>{text('；其他订单仍需核对付款状态。', '; other order payments still need checking.')}</span></p>}
+  {summary.knownPaid !== undefined && <p class="budget-paid"><Icon name="check" size={16} /><span>{text('已知实付金额', 'Known payments')} <strong data-trip-budget-known-paid>{money(summary.knownPaid)}</strong>{text('（仅计入有明确付款记录及金额的项目）', ' (items with a recorded payment and amount)')}</span></p>}
   <ul class="budget-notes">{plan.notes.map(note => <li>{note}</li>)}</ul>
 </section>
 

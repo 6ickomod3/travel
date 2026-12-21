@@ -94,6 +94,10 @@ epigraph, the description, overnight stay and daily reminders, and the timetable
 Keep optional schedules separate, retain practical walking/stamp details, and
 put meal options at the very bottom.
 
+Confirmed activity rows show a booking badge next to the activity name and
+their separately recorded payment status. Show a supplied price for the whole
+party, mark provisional amounts as estimates, and reuse the row in Costs.
+
 When several route variants are supplied, offer a concise comparison linked
 to their complete labeled alternatives. Show whole-day bus rides, the supplied
 walking distance or qualitative walking scope, and planned stamp ranges.

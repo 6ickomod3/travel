@@ -13,11 +13,6 @@ itineraries/
     history.md
     inputs/
       2026-10-14-01-itinerary.md
-  uk-2026/
-    trip.ts
-    history.md
-    inputs/
-      2026-10-14-01-placeholder.txt
 public/images/
   trips/<slug>/
     cover.svg or cover.webp
@@ -104,6 +99,13 @@ src/data/
   `quantity` with `perPersonPerNight`, `people`, and `nights`. Preserve the
   submitted rate and calculation; keep already included fees out of extras.
   Booking progress derives from recorded flight statuses and stay nights.
+  A main schedule row can record `activityBooking` for an explicitly confirmed
+  activity. Record payment status independently and put any whole-party price
+  on that row. Mark a provisional price with `estimated: true` when the receipt
+  is missing. It contributes to estimated expenses in Costs. Known-price activity
+  orders contribute to the booked subtotal, and only explicitly paid, known
+  amounts count toward known payments. Do not repeat these amounts in allowances
+  or on alternative schedules.
   Optional `diningOptions` records trip-owned restaurants or meal alternatives,
   reservation policies, public booking contacts and sources. Daily `dining`
   groups reference their IDs by meal; a notes-only group can include public

@@ -150,6 +150,13 @@ export interface TripSight {
   visitNote?: string;
 }
 
+export interface TripActivityBooking {
+  /** Reservation has been confirmed. Payment is recorded independently. */
+  paymentStatus?: TripPaymentStatus;
+  /** Whole-party price. Mark a provisional price when the receipt is missing. */
+  cost?: { currency: string; amount: number; estimated?: true };
+}
+
 export interface TripScheduleItem {
   /** Optional stable anchor for map-to-timetable links. */
   id?: string;
@@ -158,6 +165,8 @@ export interface TripScheduleItem {
   description?: string;
   sourceIds?: string[];
   optional?: boolean;
+  /** An explicit reservation on the main schedule. */
+  activityBooking?: TripActivityBooking;
 }
 
 export interface TripDayAlternative {
@@ -507,7 +516,7 @@ export interface TripBudgetAllowance {
 
 export interface TripBudget {
   currency: string;
-  /** Extras excluded from recorded lodging, transport and booked meal amounts. */
+  /** Extras excluded from priced lodging, transport, activities and booked meals. */
   allowances: TripBudgetAllowance[];
   /** A supplied preparation range, separate from the computed spending estimate. */
   suggestedReserve?: { minimum: number; maximum: number };

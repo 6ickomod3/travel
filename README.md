@@ -2,7 +2,7 @@
 
 A personal travel website with a next-trip highlight, trip pages, and a visited atlas. Each trip has its own content, original source submissions, and planning history.
 
-Live: [Trips](https://6ickomod3.github.io/travel/) · [Japan 2026](https://6ickomod3.github.io/travel/trips/japan-2026/) · [UK 2026](https://6ickomod3.github.io/travel/trips/uk-2026/)
+Live: [Trips](https://6ickomod3.github.io/travel/) · [Japan 2026](https://6ickomod3.github.io/travel/trips/japan-2026/) · [New Zealand 2027](https://6ickomod3.github.io/travel/trips/new-zealand-2027/)
 
 ## Project context and design
 
@@ -44,10 +44,12 @@ scripts/                 Content validation
 .local/trips/<slug>/     Private inputs and documents, ignored by Git
 ```
 
-Start with [Japan's trip folder](itineraries/japan-2026/) or
-[UK's trip folder](itineraries/uk-2026/). Each contains `trip.ts`, `history.md`,
-and `inputs/`. [The content workflow](docs/content-workflow.md) explains how
-free-form submissions become website updates.
+The trip folders for [Japan](itineraries/japan-2026/) and
+[New Zealand](itineraries/new-zealand-2027/)
+each contain `trip.ts`, `history.md`, and `inputs/`. Confirmed tour bookings
+live on their main schedule rows and reuse those prices in the trip budget.
+[The content workflow](docs/content-workflow.md) explains how free-form
+submissions become website updates.
 
 ## Run locally
 
@@ -117,7 +119,7 @@ For a new trip, copy [templates/trip/](templates/trip/) into `itineraries/<slug>
 
 New `*/trip.ts` files are discovered automatically and appear in the homepage collection, trip routes, and sitemap. On GitHub Pages, their pages live under `/travel/trips/{slug}/`. No central trip list needs editing.
 
-Use a year-only `TripPlaceholder` until dates and plans are known, following UK 2026. Once an itinerary is ready, change that same file to a dated `Trip`, keeping its slug and URL. Optional schedules, flights, stays, ticket options, reservation opening times, checklists, practical notes, and official sources keep detailed plans together. `mapRoute` records returns and transfers separately from unique destinations; complete alternative day plans have their own labeled schedules.
+Use a year-only `TripPlaceholder` until dates and plans are known. Once an itinerary is ready, change that same file to a dated `Trip`, keeping its slug and URL. Optional schedules, flights, stays, ticket options, reservation opening times, checklists, practical notes, and official sources keep detailed plans together. `mapRoute` records returns and transfers separately from unique destinations; complete alternative day plans have their own labeled schedules.
 
 Optional daily `routeOptions` compares the main plan and referenced
 alternatives without selecting one. Reuse `busCount`, the main `hike`,

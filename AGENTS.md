@@ -179,6 +179,12 @@ Keep the implementation contracts below aligned with that guide.
 - `TripDay.confirmedNotes` records explicit practical confirmations in green,
   independently of seat bookings and payment. Remove the corresponding pending
   wording only within the confirmed scope; other details stay unresolved.
+- Optional `TripScheduleItem.activityBooking` marks an explicitly confirmed
+  activity on the main schedule. Keep the activity time on its schedule row
+  and record payment independently. Its optional cost is a party amount in
+  an ISO currency. Use `estimated: true` when the receipt amount is unavailable.
+  Reuse the amount in Costs. Estimated prices are excluded from known orders
+  and known payments even when the activity is prepaid.
 - `TripSection.astro` supplies native collapsible sections with stable IDs,
   visible summary text and accessible headings. Accommodation, Flights,
   Costs and the official-source catalog share this presentation. Section,
@@ -248,8 +254,9 @@ Keep the implementation contracts below aligned with that guide.
   attempt before prompting a duplicate booking.
 - Optional `budget` stores one ISO currency, party-total `allowances`, a supplied
   `suggestedReserve` range and scope notes. Derive its spending range from
-  existing stay costs/taxes, referenced transport amounts, dated booked-meal
-  costs and these allowances; never store copied subtotals or grand totals.
+  existing stay costs/taxes, referenced transport amounts, dated activity and
+  booked-meal costs, and these allowances. Never store copied subtotals or
+  grand totals.
   Allowances use `minimum`, optional `maximum`, and optional date/meal-option
   references for unbooked choices. Count a pass once in the overall transport
   budget; allowances exclude pass prices and meals already included elsewhere.
