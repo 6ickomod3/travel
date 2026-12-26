@@ -31,7 +31,7 @@ const sourcesFor = (ids?: string[]) => (ids ?? []).flatMap(id => {
     {flights.map(flight => <article class:list={['flight-card', { 'flight-card-booked': flight.status === 'booked' }]} id={`flight-${flight.id}`} data-flight-id={flight.id}>
       <div class="flight-card-top">
         <span>{flight.travelerLabel}</span>
-        <BookingBadge status={flight.status === 'booked' ? 'booked' : 'pending'} locale={locale} label={flight.status === 'booked' ? text('机票已确认', 'Ticket confirmed') : text('待预订', 'To book')} class={flight.status === 'booked' ? 'flight-status flight-status-booked' : 'flight-status'} />
+        <BookingBadge status={flight.status === 'booked' ? 'booked' : 'pending'} locale={locale} label={flight.status === 'booked' ? text('机票已确认', 'Ticket confirmed') : text('机票待确认', 'Ticket unconfirmed')} class={flight.status === 'booked' ? 'flight-status flight-status-booked' : 'flight-status'} />
       </div>
       {(flight.operatedByBrandId || flight.brandId) && <div class="flight-brand"><BrandMark id={(flight.operatedByBrandId ?? flight.brandId)!} /></div>}
       <div class="flight-number"><h3>{flight.flightNumber}</h3>{flight.operatedByFlightNumber && <span>{text('销售航班', 'Marketing flight')}</span>}</div>
@@ -69,6 +69,7 @@ const sourcesFor = (ids?: string[]) => (ids ?? []).flatMap(id => {
   .flight-card h3 { font-size: 20px; font-weight: 600; }
   .flight-number > span { color: var(--ink-soft); font-size: 10px; }
   .flight-carrier-details { min-height: 40px; margin-top: 5px; }
+  .flight-grid:not(:has(.flight-operator, .flight-marketing)) .flight-carrier-details { display: none; }
   .flight-operator { color: var(--ink-soft); font-size: 11px; line-height: 1.65; }
   .flight-marketing { margin-top: 3px; color: var(--ink-soft); font-size: 11px; line-height: 1.65; }
   .flight-route-wrapper { position: relative; margin-top: 24px; }

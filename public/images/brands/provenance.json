@@ -4,6 +4,20 @@
   "rights": "Brand marks retain their owners' trademark and copyright rights. No open reuse license is claimed for these brand assets.",
   "brands": [
     {
+      "id": "air-new-zealand",
+      "name": "Air New Zealand",
+      "status": "text",
+      "sourcePage": "https://www.airnewzealand.co.nz/",
+      "note": "Airline name and NZ initials for the itinerary. Checked 2026-12-26."
+    },
+    {
+      "id": "qantas",
+      "name": "Qantas",
+      "status": "text",
+      "sourcePage": "https://www.qantas.com/",
+      "note": "Airline name and QF initials for the itinerary. Checked 2026-12-26."
+    },
+    {
       "id": "united",
       "name": "United Airlines",
       "sourcePage": "https://en.wikipedia.org/wiki/File:United_Airlines_Logo.svg",

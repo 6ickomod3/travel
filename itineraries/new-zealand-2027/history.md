@@ -46,21 +46,37 @@ Original receipt dates were not recorded. The originals are under ignored
   preserves the owner's December 21 correction from this chat.
 - [`2026-12-21-05-chronological-gallery.txt`](inputs/2026-12-21-05-chronological-gallery.txt)
   preserves the owner's December 21 gallery request from this chat.
+- [`2026-12-26-01-guide-upgrades.txt`](inputs/2026-12-26-01-guide-upgrades.txt)
+  archives the owner's December 26 response to the review in this chat.
+  The request covers the route and timing corrections, mobile day access,
+  offline sheets, driving and food details, illustrated sightseeing notes,
+  a panoramic cover and island chapters. This is a local preview request.
+- [2026-12-26-02-v3-update.txt](inputs/2026-12-26-02-v3-update.txt)
+  archives the owner's December 26 request to apply the v3 itinerary and
+  publish the updated page. Archived the complete sibling submission
+  `New_Zealand_2027_Offline_v3.zip` in ignored private storage as
+  `2026-12-26-02-offline-v3.original.zip` on December 26, 2026.
+  Verified SHA-256
+  `d8a5c43f983f4510f2eedb1b59190d98ffef2caa2860620f160ba3bfbd2063ce`.
+  The archive includes the v3 handbook, workbook, offline index and private
+  documents. Only shared trip planning facts are used in public content.
 
 ## Open information
 
-- The handbook's daily prose calls Te Puia booked. The handbook's experience
-  table and workbook list its time as a target. The page follows those
-  booking records.
-- The flight numbers and airport-local timetables remain unresolved. The
-  February 11 flight target and both February 21 return windows appear in
-  Preparations and the daily plan. Both rental cars, transfer arrangements
-  and several activity reservations remain open.
-- Black Labyrinth Tubing is booked and prepaid. The final receipt amount is
-  missing, so NZD 398 remains an estimate. The Tasman Glacier Heli-hike is
-  confirmed with NZD 1,990 due on site. Its traveler-detail correction,
-  waivers and minimum group size still need follow-up. Glacier Explorers is
-  confirmed with no recorded payment status.
+- Check cancellation of the former Glow Worm Motel booking before its
+  February 3 free-cancellation deadline. Only Palm Court Motel is in the
+  route, overnight list and costs.
+- The v3 itinerary gives times for MU7281, QF134 and MU750 but supplied
+  no e-tickets for these legs. Verify tickets, the Brisbane connection,
+  travel documents, baggage transfer and both onward boarding passes.
+- Check the second-driver arrangements and the South Island rental price
+  difference. Confirm road permissions for Mangatepopo and Crown Range.
+  Arrange BKs and TOP 10 transfers, verify the winery return bus, and
+  confirm Soda Springs access, Te Puia, Kiwi Park and Skyline.
+- Check payments for Plateau Lodge, Red Tussock Motel, WanaHaka and
+  Glacier Explorers. Black Labyrinth is prepaid with a provisional amount.
+  The v3 payment update supersedes the older heli-hike payment instruction.
+  Check the operator's balance, traveler correction and both risk forms.
 - Hooker Valley access depends on the trail's open segments. The linked
   February 18–19 option depends on an actual heli-hike rebooking that
   preserves the afternoon Glacier Explorers check-in on the 19th.
@@ -80,3 +96,61 @@ Original receipt dates were not recorded. The originals are under ignored
   to their daily sight notes and labeled conditional stops. Kept Milford Sound
   as the trip cover and documented image sources, licenses, and processing in
   the trip image credits.
+- December 26, 2026. Applied the approved site review locally. Added two
+  island chapters, a Milford Sound cover, a local-day shortcut, key times,
+  15 downloadable day sheets and inline views of the existing chronological
+  gallery. Expanded 29 sightseeing notes and tied the February 17–19
+  glacier views together. Added meal and grocery ideas from venue menus and
+  store pages as unbooked suggestions within the existing allowances.
+- December 26, 2026. Checked Wai-O-Tapu, RealNZ and Alpine Guides against
+  both trip files. Lady Knox requires parking by 09:45 for the 10:15
+  presentation, superseding the 09:45 departure instruction. The optional
+  stop still depends on reaching Te Puia on time. Retained the recorded
+  cruise and heli-hike starts and added the checks above. A replacement
+  flight on February 19 still depends on the 14:15 Glacier Explorers check-in.
+- December 26, 2026. Added parking, trail access and meeting points using
+  the OpenStreetMap objects recorded on the map places. Estimated 41 road
+  legs using OSRM with OpenStreetMap
+  endpoints and the RealNZ Te Anau driving guidance. Rounded to whole
+  kilometres and up to five minutes. Estimates exclude traffic, breaks,
+  optional detours and shuttles. Rental locations use representative airport
+  areas pending confirmation. The February 20 allowance via Mount John is
+  now 4½–5 hours based on the modelled 290 minutes.
+- December 26, 2026. Calculated approximate sunrise and sunset once with
+  Astral 3.2 at each listed place on the exact local date in Pacific/Auckland,
+  using the standard horizon at sea level and rounding to the nearest minute.
+  Mountains can shorten direct light. Parking, emergency, roadside and
+  supply guidance draws on the linked DOC, operator, NZ Police, AA and
+  tourism pages. Photo credits, booking records and the two-person budget
+  retain their existing scope.
+- December 26, 2026. The owner authorized publication of the updated
+  February 7–21 guide. Applied the v3 handbook's dated schedules and
+  workbook to the shared trip, using the included confirmations for exact
+  meeting points, times and booking status. Excluded earlier solo travel,
+  personal records, private links, booking references and source documents.
+  MU7281 departs the previous day and MU750 arrives the following day in
+  local airport time. NZ635 and UA731 have ticket confirmations.
+- Replaced the first overnight with Palm Court Motel in Ōtorohanga.
+  Recorded both Budget bookings, the 18:00 Auckland return, 13:00
+  Queenstown pickup and planned early 10:00 Christchurch return. Revised
+  the northern approach to Waitomo, city rides and Queenstown walking
+  sequence. New map points use the cited OpenStreetMap objects. Camp
+  Street represents the street, with the exact meeting instructions in
+  text. Recalculated February 7 daylight at Ōtorohanga using the same
+  Astral method. Road estimates exclude rest stops and winery bus travel.
+- Added Kiwi Park and the confirmed Rātā dinner on February 11 and the
+  prepaid Complete Winery Tour with Transport on February 12. The package
+  includes both bus trips. Moved the optional Queenstown Gardens walk
+  after the tour. Dropped the Paradise and Clay Cliffs detours, archived
+  the latter image, and added a Kiwi species reference and a Gibbston
+  landscape with separate credits. The gallery now has 31 photos.
+- The RealNZ voucher supersedes the provisional schedule check. Collect
+  boarding passes by 12:45 for 13:05–15:05. Mt Cook Glacier Guiding
+  supersedes the earlier operator reference. The booked heli-hike runs
+  08:45–11:45 after 08:25 check-in. Retained the February 19 fallback
+  and clarified the weather and cancellation conditions.
+- Applied the workbook's shared land budget. Convert the two prepaid
+  rentals using the workbook rate before rounding totals. Count additional
+  drivers separately as estimates and Rātā within meals. Track the updated
+  lodging and heli-hike payments independently of reservations. The budget
+  excludes airfares and individual spending.

@@ -155,6 +155,12 @@ their immediate placement after the map or guide.
 Direct geographic-view links select the referenced view before opening its
 containing disclosures and scrolling, preserving print snapshot state.
 
+For a [road trip](docs/content-workflow.md#road-guides), add destination-local
+day selection, chapter links, key times, driving estimates, daylight and
+parking guidance. Each configured day has a downloadable HTML sheet at
+`/trips/<slug>/days/<date>/` under the site's base path. It includes stop
+coordinates, meal options and selected field guidance and opens offline.
+
 Optional daily `weather` references those same sourced place IDs and records
 an explicit destination `timeZone`. A compact primary forecast appears above
 the map; additional locations and scope details start collapsed. Each location

@@ -41,7 +41,7 @@ const titleParts = titleBreak >= 0
   : [trip.title];
 const isAgreed = trip.itineraryStatus === 'agreed';
 const monthLabel = date(trip.startDate, { month: 'long', year: 'numeric', day: undefined });
-const destinationDays = (id: string) => trip.days.filter(day => day.destinationId === id).length;
+const chapters = trip.roadTrip?.chapters ?? [];
 const route = (trip.mapRoute?.length ? trip.mapRoute : trip.destinations.map(stop => stop.id))
   .map(id => trip.destinations.find(stop => stop.id === id))
   .filter((stop): stop is TripDestination => Boolean(stop));
@@ -89,11 +89,14 @@ const heroCredit = getLicensedImageCredit(trip.cover);
     </div>
     {hasRecap && <TripViewNav trip={trip} current="plan" />}
 
-    <section class:list={['trip-hero', 'container', { 'trip-hero-with-gallery': gallery.length > 0 }]} aria-labelledby="trip-title">
+    <section class:list={['trip-hero', 'container', { 'trip-hero-with-gallery': gallery.length > 0, 'road-hero': trip.roadTrip }]} aria-labelledby="trip-title">
+      {trip.roadTrip && <h1 class="road-title" id="trip-title">{trip.title}</h1>}
       <div class="trip-hero-copy">
         <div class="trip-hero-heading">
-          <p class="eyebrow"><span class="tiny-star" aria-hidden="true">✳</span> {tripLabel}</p>
-          <h1 id="trip-title">{titleParts.map((part, index) => <>{index > 0 && <wbr />}<span class="trip-title-part">{part}</span></>)}</h1>
+          {!trip.roadTrip && <>
+            <p class="eyebrow"><span class="tiny-star" aria-hidden="true">✳</span> {tripLabel}</p>
+            <h1 id="trip-title">{titleParts.map((part, index) => <>{index > 0 && <wbr />}<span class="trip-title-part">{part}</span></>)}</h1>
+          </>}
           <p class="trip-summary">{trip.coverIntroduction?.text ?? trip.summary}</p>
           {(trip.coverIntroduction?.translations ?? []).map(translation => <p class="trip-summary-translation" lang={translation.language}>{translation.text}</p>)}
         </div>
@@ -105,20 +108,22 @@ const heroCredit = getLicensedImageCredit(trip.cover);
           <TripStatus trip={trip} locale={locale} />
         </div>
         <div class="trip-hero-actions">
-          <a class="button button-primary" href={checklist.length > 0 ? '#checklist' : '#itinerary'}>{checklist.length > 0 ? text('查看待办与确认', 'View to do and confirmations') : text('查看每日行程', 'View itinerary')} <Icon name="arrow-down" size={16} /></a>
+          {(trip.roadTrip || !checklist.length) && <a class="button button-primary" href="#itinerary" data-itinerary-jump><span>{text('查看每日行程', 'View itinerary')}</span><Icon name="arrow-down" size={16} /></a>}
+          {checklist.length > 0 && <a class:list={['button', trip.roadTrip ? 'button-secondary' : 'button-primary']} href="#checklist">{text('查看待办与确认', 'View to do and confirmations')} <Icon name="arrow-down" size={16} /></a>}
           <button class="button button-secondary" type="button" data-print-trip><Icon name="download" size={15} /> {text('打印行程', 'Print itinerary')}</button>
         </div>
         </div>
       </div>
-      {gallery.length > 0 ? <TripGallery photos={gallery} locale={locale} /> : <figure class="trip-hero-figure">
+      {(trip.roadTrip || !gallery.length) && <figure class="trip-hero-figure">
         <div class="trip-hero-image">
           <img src={withBase(trip.cover)} alt={trip.coverAlt} width={heroImage?.width ?? 1800} height={heroImage?.height ?? 1200} style={`object-position: ${heroImage?.objectPosition ?? '50% 50%'}`} fetchpriority="high" />
-          <span class="trip-image-caption">{trip.country}</span>
+          {!trip.roadTrip && <span class="trip-image-caption">{trip.country}</span>}
         </div>
         <figcaption class="trip-photo-credits">
           {heroCredit ? <><span>{text('主图：', 'Cover photo: ')}</span><a href={heroCredit.source} target="_blank" rel="noopener noreferrer">{heroCredit.author ?? text('照片原页', 'Original photo')}</a><span aria-hidden="true"> · </span><a href={heroCredit.licenseUrl} target="_blank" rel="noopener noreferrer">{heroCredit.license}</a>{heroCredit.changes && <span class="photo-changes">{text(heroCredit.changes, 'Resized and converted to WebP; no crop saved.')}</span>}</> : <><span>{text('主图：', 'Cover photo: ')}{photoCredit}</span>{heroImage && <><span aria-hidden="true"> · </span><a href={withBase(heroImage.creditsPath)} target="_blank" rel="noopener noreferrer">{text('照片来源与授权', 'Photo sources and licenses')}</a></>}</>}
         </figcaption>
       </figure>}
+      {gallery.length > 0 && <TripGallery photos={gallery} locale={locale} />}
     </section>
 
     <nav class="trip-subnav" aria-label={text('行程章节', 'Trip sections')}>
@@ -151,6 +156,15 @@ const heroCredit = getLicensedImageCredit(trip.cover);
         <div><h2 id="route-title">{text('旅行路线', 'Route')}</h2></div>
         <p class="section-intro">{trip.destinations.length} {text('个目的地', 'destinations')} · {durationDays(trip)} {text('天行程', 'days')}{trip.walkingSummary && <><br />{text('古道徒步', 'Trail walking')} {trip.walkingSummary.days} {text('天', 'days')} · {text('约', 'about ')}{number(trip.walkingSummary.distanceKm)} {text('公里', 'km')}</>}</p>
       </div>
+      {chapters.length > 0 && <nav class="route-chapters" aria-label={text('分段行程', 'Route chapters')}>
+        {chapters.map((chapter, index) => {
+          const lastDate = trip.days.filter(day => !chapters[index + 1] || day.date < chapters[index + 1].startDate).at(-1)!.date;
+          return <a href={`#day-${chapter.startDate}`}>
+            <h3>{chapter.title}<span>{date(chapter.startDate)} – {date(lastDate)}</span><Icon name="arrow-down" size={16} /></h3>
+            <p>{chapter.description}</p><small>{chapter.route}</small>
+          </a>;
+        })}
+      </nav>}
       {Boolean(trip.routeSummary?.length) && <ol class="route-overview" aria-label={text('行程顺序', 'Route order')} role="list">{trip.routeSummary!.map((stop, index) => <li><span>{stop}</span>{index < trip.routeSummary!.length - 1 && <span aria-hidden="true" class="route-overview-arrow">→</span>}</li>)}</ol>}
       <div class="trip-route-layout">
         <TravelMap id="trip-route" destinations={trip.destinations} route={route} variant="route" label={text(`${trip.country}旅行路线地图`, `${trip.country} itinerary map`)} country={trip.country} dateLabel={monthLabel} locale={locale} />
@@ -159,7 +173,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
           {trip.destinations.map((stop, index) => <div class="route-stop">
             <button type="button" data-map-select="trip-route" data-stop-id={stop.id} aria-pressed="false" disabled>
               <span>{String(index + 1).padStart(2, '0')}</span>
-              <span><strong>{stop.name}</strong><LocalPlaceName primaryName={stop.name} localName={stop.localName} /><small>{isAgreed ? stop.description : `${destinationDays(stop.id)} ${text('天行程', destinationDays(stop.id) === 1 ? 'day' : 'days')}`}</small></span>
+              <span><strong>{stop.name}</strong><LocalPlaceName primaryName={stop.name} localName={stop.localName} /><small>{stop.description}</small></span>
               <Icon name="arrow-up-right" size={17} />
             </button>
             <a class="city-map-link" href={`https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`} target="_blank" rel="noopener noreferrer">{text(`在地图中查看${stop.name}`, `View ${stop.name} in Google Maps`)} <Icon name="external" size={12} /></a>
@@ -175,11 +189,11 @@ const heroCredit = getLicensedImageCredit(trip.cover);
     <TripDiningReservations reminders={diningReminders} bookings={diningBookings} sources={sources} locale={locale} />
 
     {hasPreparations && <section class="trip-preparations-section container" id="preparations" aria-labelledby="preparations-title">
-      <div class="section-heading"><div><h2 id="preparations-title">{text('行前准备', 'Preparations')}</h2></div><p class="section-intro">{text('预订、行李寄存、餐食与换乘。', 'Bookings, luggage, meals, and connections.')}<br />{text('参考班次不代表已购票。', 'Reference departures are not ticket confirmations.')}</p></div>
+      <div class="section-heading"><div><h2 id="preparations-title">{text('行前准备', 'Preparations')}</h2></div><p class="section-intro">{trip.roadTrip ? text('租车、山路、补给与紧急联络。', 'Car rental, mountain roads, supplies and emergency contacts.') : <>{text('预订、行李寄存、餐食与换乘。', 'Bookings, luggage, meals, and connections.')}<br />{text('参考班次不代表已购票。', 'Reference departures are not ticket confirmations.')}</>}</p></div>
       {(ticketOptions.length > 0 || bookingWindows.length > 0) && <TripPlanning ticketOptions={ticketOptions} bookingWindows={bookingWindows} sources={sources} locale={locale} travelers={trip.travelers} selectedTicketOptionId={trip.selectedTicketOptionId} />}
       {trip.transport && <TripTransport plan={trip.transport} sources={sources} locale={locale} />}
       {trip.stampGuide && <TripStampGuide guide={trip.stampGuide} sources={sources} locale={locale} />}
-      {trip.fieldGuide && <TripFieldGuide guide={trip.fieldGuide} sources={sources} locale={locale} />}
+      {trip.fieldGuide && <TripFieldGuide guide={trip.fieldGuide} sources={sources} locale={locale} roadTrip={Boolean(trip.roadTrip)} />}
       {practicalNotes.length > 0 && <aside class="practical-panel"><div class="preparation-panel-heading"><Icon name="compass" size={20} /><h3>{text('行李、餐食与换乘', 'Luggage, meals, and connections')}</h3></div><ul class="practical-list">{practicalNotes.map(note => <li>{note}</li>)}</ul></aside>}
     </section>}
 
@@ -213,7 +227,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
     {sources.length > 0 && <TripSection id="sources" title={text('官方资料', 'Official sources')} class="trip-sources-section" locale={locale}>
       <span slot="summary">{sources.length} {text('条资料', sources.length === 1 ? 'source' : 'sources')}</span>
       <p class="sources-intro">{text('景点、交通与步道的官方资料。', 'Official information for sights, transport, and trails.')}</p>
-      <p class="sources-reference-note">{text(`链接中的列车时刻表日期是资料参考日期；列车、巴士与活动安排请按${dateRange}的实际出行日复核。行程中的参考班次不代表已经买票。`, 'Timetable dates identify the reference information. Recheck trains, buses, and event details for your travel dates; listed departures are not purchased tickets.')}</p>
+      <p class="sources-reference-note">{trip.roadTrip ? text('出发前按预订凭证核对报到时间，当天再查道路、步道开放情况和山地天气。', 'Check reporting times against your vouchers, then check road, trail and mountain weather conditions on the day.') : text(`链接中的列车时刻表日期是资料参考日期；列车、巴士与活动安排请按${dateRange}的实际出行日复核。行程中的参考班次不代表已经买票。`, 'Timetable dates identify the reference information. Recheck trains, buses, and event details for your travel dates; listed departures are not purchased tickets.')}</p>
       <ul class="official-source-list" data-source-catalog role="list">
         {sources.map(source => <li id={`source-${source.id}`}><a href={source.url} target="_blank" rel="noopener noreferrer"><span>{source.label}</span><Icon name="external" size={12} /></a></li>)}
       </ul>
@@ -238,6 +252,23 @@ const heroCredit = getLicensedImageCredit(trip.cover);
   .trip-title-part { display: inline-block; max-width: 100%; }
   .trip-hero-actions { flex-wrap: wrap; }
   .trip-hero-figure { min-width: 0; margin: 0; }
+  .road-hero { --cover-height: clamp(260px, 30vw, 425px); grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .road-hero .trip-hero-figure { grid-area: 1 / 1; }
+  .road-hero .trip-hero-image { height: var(--cover-height); }
+  .road-hero .trip-hero-image::after { background: linear-gradient(transparent 44%, #0c221ec9); }
+  .road-title { grid-area: 1 / 1; align-self: start; display: flex; align-items: end; min-height: var(--cover-height); padding: clamp(16px, 3vw, 40px); z-index: 1; font-family: var(--serif); font-size: clamp(34px, 4.8vw, 74px); font-weight: 400; color: #fffdf7; line-height: 1.25; }
+  .road-hero .trip-photo-credits { margin-top: 5px; text-align: right; }
+  .road-hero .trip-hero-copy { align-items: center; }
+  .road-hero .trip-hero-copy .trip-summary { margin-top: 0; font-size: 15px; }
+  .road-hero .trip-hero-actions { gap: 8px; }
+  .road-hero .trip-hero-actions .button { padding-inline: 14px; }
+  .route-chapters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .route-chapters a { padding: 18px 20px; background: var(--paper-deep); border-top: 2px solid var(--confirmed); }
+  .route-chapters a:hover h3 { color: var(--accent-deep); }
+  .route-chapters h3 { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+  .route-chapters h3 span { margin-left: auto; font: 12px var(--sans); color: var(--accent-deep); }
+  .route-chapters p { margin-block: 9px; font-size: 13px; line-height: 1.85; }
+  .route-chapters small { display: block; color: var(--ink-soft); font-size: 11px; line-height: 1.8; }
   .rich-subnav-links { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
   .rich-subnav-links a { flex-shrink: 0; white-space: nowrap; }
   .route-overview { display: flex; flex-wrap: wrap; gap: 9px 13px; list-style: none; padding: 0; margin: -5px 0 25px; }
@@ -292,6 +323,12 @@ const heroCredit = getLicensedImageCredit(trip.cover);
     .stay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 800px) {
+    .route-chapters { grid-template-columns: 1fr; }
+    .road-hero { --cover-height: clamp(210px, 62vw, 320px); }
+    .road-title { font-size: clamp(19px, 6.9vw, 43px); }
+    .road-hero .trip-hero-actions .button { padding-inline: 10px; gap: 5px; }
+    .road-hero .trip-hero-actions button { border: 0; background: transparent; }
+    .road-hero .trip-hero-copy .trip-summary { font-size: 13px; line-height: 1.85; }
     .trip-hero-with-gallery .trip-hero-copy { grid-template-columns: minmax(0, 1fr); gap: 22px; }
     .trip-hero-with-gallery .trip-hero-copy h1 { font-size: 57px; }
     .trip-summary { font-size: 11px; }
@@ -322,6 +359,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
     .trip-preparations-section { padding-block: 44px; }
   }
   @media print {
+    .road-title { display: block; min-height: 0; padding: 0; font-size: 38px; color: var(--ink); }
     .trip-hero-with-gallery .trip-hero-copy { display: block; }
     .trip-hero-with-gallery .trip-hero-copy h1 { font-size: 38px; }
     .trip-summary-translation { margin-top: 5px; font-size: 10px; line-height: 1.8; }

@@ -86,7 +86,19 @@ opens the previous date. Stop at the first and last dates without wrapping.
 Preserve vertical scrolling, scrollable date strips and other horizontal widgets,
 and link/control activation. Full-trip view uses normal scrolling.
 
-After the day title, show a compact forecast when configured, then the daily
+For road trips, place a credited panoramic cover and daily entry point before
+the chronological gallery. Link each route chapter to its first date. Show
+destination descriptions for transfers and overnight stops as well as day
+destinations. Open the destination-local day during the trip unless a direct
+link or history selects a different view. Keep a Today shortcut available
+without moving readers away from a date they selected.
+
+Road days start with linked key times, overnight stay, driving allowance,
+estimated daylight and a download for the standalone day sheet. Keep detailed
+legs and parking in a disclosure reachable directly from this summary.
+Reuse the gallery's photos and attribution alongside sightseeing notes.
+
+After the day title and any road summary, show a compact forecast when configured, then the daily
 map or guide. When route choices or linked-date options are present, add a
 compact jump-link row after the forecast and before the map so readers can
 reach them directly. Follow the map or guide immediately with any supplied

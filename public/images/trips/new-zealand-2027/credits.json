@@ -103,20 +103,19 @@
       "attributionRequired": true
     },
     {
-      "file": "queenstown-gardens.webp",
+      "file": "kiwi-park.webp",
       "kind": "photo",
-      "source": "https://commons.wikimedia.org/wiki/File:Queenstown_Gardens_01.jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Queenstown_Gardens_01.jpg",
-      "author": "Krzysztof Golik",
-      "authorUrl": "https://commons.wikimedia.org/wiki/User:Tournasol7",
+      "source": "https://commons.wikimedia.org/wiki/File:59_2017_kivi_hn%C4%9Bd%C3%BD.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/ba/59_2017_kivi_hn%C4%9Bd%C3%BD.jpg",
+      "author": "Tomáš Divilek",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "changes": "等比缩小至 1800 像素宽并转为 WebP，保留原始构图。",
-      "alt": "Lake Wakatipu 对岸是 Queenstown Gardens 的密林，深色山脊隐在低云下。",
-      "caption": "隔着湖湾望向 Queenstown Gardens，沿岸的树梢衬着云下的山脊。",
+      "alt": "一只棕褐色的 Kiwi 俯下头，细长的喙在落叶和泥土间探寻。",
+      "caption": "Kiwi 鸟种示意照，原图未注明拍摄地点。Queenstown 的 Kiwi House 内请收起手机和相机。",
       "width": 1800,
-      "height": 1200,
-      "objectPosition": "51% 86%",
+      "height": 1202,
+      "objectPosition": "30% 76%",
       "attributionRequired": true
     },
     {
@@ -168,6 +167,40 @@
       "height": 1000,
       "objectPosition": "70% 58%",
       "attributionRequired": false
+    },
+    {
+      "file": "gibbston-valley.webp",
+      "kind": "photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Gibbston_Valley_vineyard_1.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Gibbston_Valley_vineyard_1.jpg",
+      "author": "tjabeljan",
+      "authorUrl": "https://www.flickr.com/people/16502785@N00",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "changes": "等比缩小至 1800 像素宽并转为 WebP，保留原始构图。",
+      "alt": "Gibbston Valley 的葡萄藤在山脚排成一行行绿篱，远处的山坡上掠过云影。",
+      "caption": "Central Otago 的 Gibbston Valley，葡萄园一直延伸到干燥的山坡脚下。照片展示产区风光。",
+      "width": 1800,
+      "height": 1337,
+      "objectPosition": "50% 68%",
+      "attributionRequired": true
+    },
+    {
+      "file": "queenstown-gardens.webp",
+      "kind": "photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Queenstown_Gardens_01.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Queenstown_Gardens_01.jpg",
+      "author": "Krzysztof Golik",
+      "authorUrl": "https://commons.wikimedia.org/wiki/User:Tournasol7",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "等比缩小至 1800 像素宽并转为 WebP，保留原始构图。",
+      "alt": "Lake Wakatipu 对岸是 Queenstown Gardens 的密林，深色山脊隐在低云下。",
+      "caption": "隔着湖湾望向 Queenstown Gardens，沿岸的树梢衬着云下的山脊。",
+      "width": 1800,
+      "height": 1200,
+      "objectPosition": "51% 86%",
+      "attributionRequired": true
     },
     {
       "file": "devils-staircase.webp",
@@ -357,23 +390,6 @@
       "attributionRequired": true
     },
     {
-      "file": "clay-cliffs.webp",
-      "kind": "photo",
-      "source": "https://commons.wikimedia.org/wiki/File:Omarama_Clay_Cliffs.jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Omarama_Clay_Cliffs.jpg",
-      "author": "Bernard Spragg. NZ",
-      "authorUrl": "https://www.flickr.com/people/88123769@N02",
-      "license": "CC0 1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "changes": "等比缩小至 1800 像素宽并转为 WebP，保留原始构图。",
-      "alt": "Ōmarama Clay Cliffs 的浅色石柱密集排列，尖顶在深蓝色天空下轮廓分明。",
-      "caption": "阳光照在 Ōmarama Clay Cliffs 的尖顶上，深切的窄沟在崖壁上留下阴影。",
-      "width": 1800,
-      "height": 1201,
-      "objectPosition": "50% 50%",
-      "attributionRequired": false
-    },
-    {
       "file": "lake-pukaki.webp",
       "kind": "photo",
       "source": "https://commons.wikimedia.org/wiki/File:Aoraki_over_Lake_Pukaki_(17022267508).jpg",
@@ -507,6 +523,23 @@
       "width": 1800,
       "height": 1200,
       "objectPosition": "50% 55%",
+      "attributionRequired": false
+    },
+    {
+      "file": "archive/clay-cliffs.webp",
+      "kind": "photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Omarama_Clay_Cliffs.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Omarama_Clay_Cliffs.jpg",
+      "author": "Bernard Spragg. NZ",
+      "authorUrl": "https://www.flickr.com/people/88123769@N02",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "等比缩小至 1800 像素宽并转为 WebP，保留原始构图。",
+      "alt": "Ōmarama Clay Cliffs 的浅色石柱密集排列，尖顶在深蓝色天空下轮廓分明。",
+      "caption": "阳光照在 Ōmarama Clay Cliffs 的尖顶上，深切的窄沟在崖壁上留下阴影。",
+      "width": 1800,
+      "height": 1201,
+      "objectPosition": "50% 50%",
       "attributionRequired": false
     }
   ]

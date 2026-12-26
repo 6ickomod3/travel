@@ -31,7 +31,7 @@ export interface TripMapPlace {
   localName?: TripLocalName;
   lat: number;
   lng: number;
-  kind: "sight" | "station" | "airport" | "port" | "stay" | "checkpoint" | "bus-stop" | "town";
+  kind: "sight" | "station" | "airport" | "port" | "stay" | "checkpoint" | "bus-stop" | "town" | "parking" | "meeting";
   coordinateSource: TripCoordinateSource;
   /** Describe a sourced shared-building or area point without claiming an entrance. */
   coordinateNote?: string;
@@ -99,6 +99,8 @@ export interface TripGuideSection {
   title: string;
   points: string[];
   sourceIds?: string[];
+  /** Include this shared guidance in each standalone day sheet. */
+  offline?: boolean;
 }
 
 export interface TripDayGuide {
@@ -162,6 +164,8 @@ export interface TripScheduleItem {
   id?: string;
   time: string;
   title: string;
+  /** Short label for a key time in the main day's road-trip summary. */
+  quickLabel?: string;
   description?: string;
   sourceIds?: string[];
   optional?: boolean;
@@ -297,6 +301,15 @@ export interface TripDayPoem {
   sources?: TripSource[];
 }
 
+export interface TripRoadGuide {
+  /** Planned driving allowance, independent of route estimates. */
+  driving: string;
+  daylight: { placeId: string; sunrise: string; sunset: string };
+  legs: Array<{ from: string; to: string; distanceKm?: number; minutes?: number; note?: string }>;
+  notes: string[];
+  sourceIds?: string[];
+}
+
 export interface TripDay {
   /** Calendar date in YYYY-MM-DD format. */
   date: string;
@@ -305,6 +318,7 @@ export interface TripDay {
   map?: TripDayMap;
   /** Live forecasts fetched in the browser; no forecast values belong in the plan. */
   weather?: TripDayWeather;
+  roadGuide?: TripRoadGuide;
   /** Relevant official maps, terrain figures and practical checkpoint guidance. */
   guide?: TripDayGuide;
   title: string;
@@ -524,6 +538,10 @@ export interface TripBudget {
 }
 
 export interface Trip {
+  roadTrip?: {
+    timeZone: string;
+    chapters: Array<{ startDate: string; title: string; route: string; description: string }>;
+  };
   slug: string;
   title: string;
   country: string;

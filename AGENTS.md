@@ -105,6 +105,15 @@ Keep the implementation contracts below aligned with that guide.
   `revealDailyMapTarget()` immediately after `revealGuideTarget()`, before
   opening ancestor disclosures and scrolling. Skip this selection during
   printing or print restoration so existing snapshot state remains intact.
+- Optional `Trip.roadTrip` sets the local time zone and chapter dates.
+  Honor explicit links and history before defaulting to the local trip day.
+  Show a `TripDay.roadGuide` summary before weather. Link `quickLabel`
+  entries to their main schedule rows and reuse their times. Keep driving
+  allowances distinct from leg estimates and source parking and meeting pins.
+  Reuse credited gallery photos beside sight notes. Each road guide also
+  generates a self-contained, printable HTML day sheet with inline styles,
+  coordinates, separate alternatives and any field guide sections marked
+  `offline`. See [road guides](docs/content-workflow.md#road-guides).
 - Optional `TripDay.weather` references sourced `Trip.places` through
   `locations: [{ placeId, label? }]` and records an explicit IANA `timeZone`.
   Use the day's exact destination-local date. The first location supplies a

@@ -20,6 +20,16 @@ export interface BrandDefinition extends BrandIdentity {
 }
 
 export const brands = {
+  'air-new-zealand': {
+    name: 'Air New Zealand',
+    url: 'https://www.airnewzealand.co.nz/',
+    initials: 'NZ',
+  },
+  qantas: {
+    name: 'Qantas',
+    url: 'https://www.qantas.com/',
+    initials: 'QF',
+  },
   united: {
     name: 'United Airlines',
     nameZh: '美联航',

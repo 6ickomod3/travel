@@ -7,6 +7,7 @@ import TripSights from './TripSights.astro';
 import TripDining from './TripDining.astro';
 import TripDayPoem from './TripDayPoem.astro';
 import TripDayWeather from './TripDayWeather.astro';
+import TripRoadSummary from './TripRoadSummary.astro';
 import TripDayRouteOptions from './TripDayRouteOptions.astro';
 import TripLinkedPlans from './TripLinkedPlans.astro';
 import LocalPlaceName from './LocalPlaceName.astro';
@@ -15,7 +16,7 @@ import TripGuideViewer from './TripGuideViewer.astro';
 import type { Trip, TripDay, TripDayAlternative } from '../data/types';
 import { durationDays, formatDate, formatDateRange } from '../lib/trips';
 import { withBase } from '../lib/urls';
-import { scheduleRowId } from '../lib/trip-maps';
+import { resolveDayMap, scheduleRowId } from '../lib/trip-maps';
 import { activityPaymentLabel } from '../lib/trip-costs';
 import { routeMetrics } from '../lib/trip-route-options';
 import { linkedPlansForDate } from '../lib/trip-linked-plans';
@@ -56,7 +57,7 @@ const guideFiguresFor = (alternative: TripDayAlternative) => (alternative.guideF
 const isThisJapan = trip.slug === 'japan-2026';
 ---
 
-<section class="daily-itinerary itinerary-section container" id="itinerary" aria-labelledby="itinerary-title" data-trip-itinerary data-trip-slug={trip.slug} data-trip-language={locale}>
+<section class="daily-itinerary itinerary-section container" id="itinerary" aria-labelledby="itinerary-title" data-trip-itinerary data-trip-slug={trip.slug} data-trip-language={locale} data-trip-time-zone={trip.roadTrip?.timeZone}>
   <div class="section-heading">
     <div><h2 id="itinerary-title">{text('每日行程', 'Daily itinerary')}</h2></div>
     <p class="section-intro daily-plan-meta"><span>{trip.itineraryStatus === 'agreed' ? text('已商定行程', 'Agreed itinerary') : text('行程草案', 'Draft itinerary')}</span><span>{formatDateRange(trip, dateLocale)}</span></p>
@@ -67,6 +68,7 @@ const isThisJapan = trip.slug === 'japan-2026';
       <div class="daily-navigation-toolbar itinerary-toolbar">
         <p><span data-itinerary-view-label>{text('全部日期', 'All dates')}</span><span class="daily-swipe-hint" data-day-swipe-hint hidden>{text('左滑下一天 · 右滑上一天', 'Swipe left for next · right for previous')}</span></p>
         <div class="daily-view-controls">
+          {trip.roadTrip && <a class="daily-mode-button" href="#itinerary" data-today hidden>{text('今天', 'Today')}</a>}
           <span class="daily-current-count" data-day-current hidden>1 / {trip.days.length}</span>
           <button type="button" class="daily-mode-button expand-button" data-expand-days aria-controls="itinerary-days" aria-expanded="false" hidden>
             <span data-day-mode-label>{text('查看全程', 'View all')}</span><Icon name="list" size={16} />
@@ -90,6 +92,11 @@ const isThisJapan = trip.slug === 'japan-2026';
         const overnight = stayById(day.overnightId);
         const destination = destinationById(day.destinationId);
         const linkedPlans = linkedPlansForDate(trip, day.date);
+        const road = day.roadGuide;
+        const accessStops = road ? resolveDayMap(day, trip.places ?? [])?.views
+          .filter(view => view.scope === 'activity' || view.scope === 'transport')
+          .flatMap(view => view.stops)
+          .filter(stop => stop.scheduleId && ['parking', 'meeting'].includes(stop.place.kind)) : [];
         return <details class="itinerary-day" id={`day-${day.date}`} data-itinerary-date={day.date} data-day-title={day.title} data-day-label={date(day.date)} open={index === 0}>
           <summary>
             <span class="day-index">{text('第', 'DAY ')}{String(dayNumber(day.date)).padStart(2, '0')}{isZh && '天'}</span>
@@ -97,6 +104,7 @@ const isThisJapan = trip.slug === 'japan-2026';
             <span class="day-title">{day.title}</span><span class="day-city"><span>{cityName(day.destinationId)}</span><LocalPlaceName primaryName={cityName(day.destinationId)} localName={destination?.localName} /></span><Icon name="chevron-down" size={17} class="day-chevron" />
           </summary>
           <div class:list={['day-content', { 'has-schedule': Boolean(day.schedule?.length) }]}>
+            {road && <TripRoadSummary trip={trip} day={day} />}
             <TripDayWeather day={day} places={trip.places ?? []} locale={locale} />
             {(day.routeOptions || linkedPlans.length > 0) && <nav class="day-plan-shortcuts" aria-label={text('当天备选入口', 'Alternatives for this day')} data-day-swipe-ignore>
               {day.routeOptions && <a href={`#day-${day.date}-route-options-title`}><Icon name="list" size={15} /><span>{day.routeOptions.title}</span><Icon name="arrow-down" size={14} /></a>}
@@ -108,15 +116,27 @@ const isThisJapan = trip.slug === 'japan-2026';
             {isThisJapan && (day.type === 'arrival' || day.type === 'departure') && <p class="travel-day-note"><Icon name="train" size={15} />{day.type === 'arrival' ? text('抵达日：办理入境、入住和整理行李，不安排景点。', 'Arrival day: immigration, check-in, and unpacking; no sightseeing planned.') : text('返程日：退房、机场和回程，不安排景点。', 'Departure day: check-out, airport, and the journey home; no sightseeing planned.')}</p>}
 
             <div class="day-essential-info">
-              {overnight && <div class="day-stay"><Icon name="pin" size={15} /><span class="day-stay-label">{text('当晚住宿', 'Overnight stay')}</span><a href={`#stay-${overnight.id}`}>{overnight.name}</a><BookingBadge status={overnight.status} locale={locale} /></div>}
+              {overnight && <div class:list={['day-stay', { 'road-stay': road }]}><Icon name="pin" size={15} /><span class="day-stay-label">{text('当晚住宿', 'Overnight stay')}</span><a href={`#stay-${overnight.id}`}>{overnight.name}</a><BookingBadge status={overnight.status} locale={locale} /></div>}
               {Boolean(day.confirmedNotes?.length) && <aside class="day-confirmed-notes" aria-label={text('已确认安排', 'Confirmed arrangements')}><p class="day-note-label">{text('已确认安排', 'Confirmed arrangements')}</p><ul>{day.confirmedNotes!.map(note => <li><Icon name="check" size={16} /><span>{note}</span></li>)}</ul></aside>}
               {Boolean(day.notes?.length) && <aside class="day-important-notes"><p class="day-note-label">{text('当天提醒', 'Daily reminders')}</p><ul>{day.notes!.map(note => <li>{note}</li>)}</ul></aside>}
             </div>
 
+            {road && <details id={`day-${day.date}-road`} class="road-details" data-road-details>
+              <summary>{text('分段车程与停车', 'Driving & parking')} · {road.driving}</summary>
+              <ol role="list">
+                {road.legs.map(leg => <li>
+                  <span>{leg.from} → {leg.to}{leg.note && <small>{leg.note}</small>}</span>
+                  <strong>{leg.distanceKm && `${leg.distanceKm} km`}{leg.minutes && <> · {leg.minutes} {text('分钟', 'min')}</>}</strong>
+                </li>)}
+              </ol>
+              <p>{text('分段估算不含停留、拥堵与绕行。', 'Estimates exclude stops, traffic and detours.')} <a href="https://project-osrm.org/">OSRM</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
+              <ul>{road.notes.map(note => <li>{note}</li>)}</ul>
+              <TripReferences sources={sourcesFor(road.sourceIds)} locale={locale} />
+            </details>}
             <TripDayRouteOptions day={day} locale={locale} />
             <TripLinkedPlans trip={trip} date={day.date} />
             {day.routeOptions && <h3 class="main-schedule-title" id={`day-${day.date}-main-schedule`}>{day.routeOptions.mainLabel}</h3>}
-            {day.schedule?.length ? <ol class="day-timeline" aria-label={text(`${date(day.date)}时间表`, `${date(day.date)} schedule`)} role="list">
+            {day.schedule?.length ? <ol class="day-timeline" id={`day-${day.date}-timeline`} aria-label={text(`${date(day.date)}时间表`, `${date(day.date)} schedule`)} role="list">
               {day.schedule.map((item, scheduleIndex) => <li class:list={['timeline-entry', { 'timeline-entry-optional': item.optional }]} id={scheduleRowId(day.date, scheduleIndex, item.id)}>
                 <span class="timeline-time">{item.time}</span>
                 <div class="timeline-copy">
@@ -126,12 +146,17 @@ const isThisJapan = trip.slug === 'japan-2026';
                     {activityPaymentLabel(item.activityBooking.paymentStatus, locale)}
                     {item.activityBooking.cost && <> · {item.activityBooking.cost.estimated && text('估算 ', 'Estimated ')}{money(item.activityBooking.cost.amount, item.activityBooking.cost.currency)}{text('（同行合计）', ' for the group')}</>}
                   </p>}
+                  {accessStops?.filter(stop => stop.scheduleId === item.id).map(({ place }) => <p class="access-stop">
+                    <span><Icon name="pin" size={14} />{place.name}</span>
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`} target="_blank" rel="noopener noreferrer">Google Maps</a>
+                    <a href={`https://maps.apple.com/?ll=${place.lat},${place.lng}&q=${encodeURIComponent(place.name)}`} target="_blank" rel="noopener noreferrer">Apple Maps</a>
+                  </p>)}
                   <TripReferences sources={sourcesFor(item.sourceIds)} locale={locale} />
                 </div>
               </li>)}
             </ol> : day.ideas.length > 0 && <><span class="day-ideas-title">{text('备选活动', 'Suggested activities')} · {cityName(day.destinationId).toUpperCase()}</span><ul class="day-ideas">{day.ideas.map(idea => <li>{idea}</li>)}</ul></>}
 
-            <TripSights sights={sightsFor(day.sightIds)} photos={gallery} sources={sources} id={`day-${day.date}`} locale={locale} />
+            <TripSights sights={sightsFor(day.sightIds)} photos={gallery} sources={sources} id={`day-${day.date}`} locale={locale} inlinePhotos={Boolean(road)} />
             {day.hike && day.guide?.kind !== 'hike' && <aside class="hike-card" aria-label={text('当天徒步信息', 'Walking information')}>
               <p class="hike-route"><Icon name="compass" size={18} /> {day.hike.route}</p>
               <dl class="hike-facts"><div><dt>{text('徒步距离', 'Distance')}</dt><dd>{text('约', 'About ')}{number(day.hike.distanceKm)} {text('公里', 'km')}</dd></div><div><dt>{text('官方参考', 'Official estimate')}</dt><dd>{day.hike.duration}</dd></div>{day.hike.ascentM !== undefined && <div><dt>{text('累计爬升', 'Total ascent')}</dt><dd>{text('约', 'About ')}{number(day.hike.ascentM)} {text('米', 'm')}</dd></div>}</dl>
@@ -165,7 +190,7 @@ const isThisJapan = trip.slug === 'japan-2026';
                     <div class="timeline-copy"><p class="timeline-title">{item.title}{item.optional && <span class="timeline-optional">{text('可选', 'Optional')}</span>}</p>{item.description && <p class="timeline-description">{item.description}</p>}<TripReferences sources={sourcesFor(item.sourceIds)} locale={locale} /></div>
                   </li>)}</ol>
                   {alternative.stamps && <TripStamps collection={alternative.stamps} sources={sources} locale={locale} />}
-                  <TripSights sights={sightsFor(alternative.sightIds)} photos={gallery} sources={sources} id={`alternative-${day.date}-${alternative.id}`} locale={locale} />
+                  <TripSights sights={sightsFor(alternative.sightIds)} photos={gallery} sources={sources} id={`alternative-${day.date}-${alternative.id}`} locale={locale} inlinePhotos={Boolean(road)} />
                   {alternative.notes.length > 0 && <aside class="day-important-notes"><p class="day-note-label">{text('此方案提醒', 'Alternative reminders')}</p><ul>{alternative.notes.map(note => <li>{note}</li>)}</ul></aside>}
                   <TripReferences sources={sourcesFor(alternative.sourceIds)} locale={locale} />
                 </div>
@@ -232,6 +257,21 @@ const isThisJapan = trip.slug === 'japan-2026';
   .daily-itinerary .travel-day-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: var(--ink); font-size: 12px; }
   .daily-itinerary .travel-day-note > svg { margin-top: 4px; }
   .day-essential-info:empty { display: none; }
+  .road-details { margin-top: 16px; padding: 0 15px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+  .road-details summary { padding-block: 12px; font-weight: 600; cursor: pointer; }
+  .road-details ol { margin: 0; padding: 0; list-style: none; }
+  .road-details ol li { display: flex; justify-content: space-between; gap: 12px; padding-block: 7px; border-top: 1px solid var(--line); }
+  .road-details strong { flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .road-details small { display: block; }
+  .road-details p { color: var(--ink-soft); font-size: 11px; }
+  .road-details ul { padding-left: 18px; margin-block: 12px; }
+  .road-details ul li + li { margin-top: 6px; }
+  .access-stop, .access-stop span { display: flex; align-items: center; gap: 5px; }
+  .access-stop { flex-wrap: wrap; gap: 0 14px; margin-top: 8px; font-size: 12px; line-height: 1.8; }
+  .access-stop a, .road-details a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .access-stop a { padding-block: 9px; }
+  @media screen { .daily-itinerary .day-content .day-stay.road-stay { display: none; } }
+  @media print { .access-stop { display: none; } .road-details { font-size: 10px; } }
   .daily-itinerary .day-confirmed-notes { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--confirmed-line); border-radius: 4px; color: var(--confirmed); background: var(--confirmed-soft); }
   .day-confirmed-notes ul { display: grid; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
   .day-confirmed-notes li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.95; overflow-wrap: anywhere; }
@@ -306,6 +346,8 @@ const isThisJapan = trip.slug === 'japan-2026';
     .day-date-link { flex-grow: 0; }
   }
   @media (max-width: 600px) {
+    .access-stop span { width: 100%; }
+    .road-details ol li { flex-wrap: wrap; gap: 2px 10px; }
     .daily-itinerary { padding-block: 44px; }
     .daily-itinerary .section-heading { align-items: flex-start; flex-direction: column; gap: 11px; margin-bottom: 20px; }
     .daily-itinerary .section-intro { font-size: 12px; }

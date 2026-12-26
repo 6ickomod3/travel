@@ -1,0 +1,62 @@
+---
+import type { Trip, TripDay } from '../data/types';
+import { scheduleEntryId } from '../lib/trip-maps';
+import { diningSectionId } from '../lib/trip-dining';
+import { withBase } from '../lib/urls';
+import Icon from './Icon.astro';
+
+interface Props { trip: Trip; day: TripDay; }
+const { trip, day } = Astro.props;
+const { driving, daylight } = day.roadGuide!;
+const location = day.weather?.locations.find(item => item.placeId === daylight.placeId)?.label
+  ?? trip.places?.find(place => place.id === daylight.placeId)?.name;
+const stay = trip.stays?.find(stay => stay.id === day.overnightId);
+const sheet = withBase(`trips/${trip.slug}/days/${day.date}/`);
+const text = (zh: string, en: string) => trip.language === 'zh-CN' ? zh : en;
+---
+<section class="road-summary" aria-label={text('当天速览', 'Day at a glance')}>
+  <div class="key-times">
+    {day.schedule?.filter(item => item.quickLabel).map(item =>
+      <a href={`#${scheduleEntryId(day.date, item.id!)}`}>
+        <strong>{item.time.split(' · ').map((part, index) => <>{index > 0 && ' · '}<span>{part}</span></>)}</strong>
+        <span>{item.quickLabel}{item.optional && text(' · 可选', ' · Optional')}</span>
+      </a>
+    )}
+  </div>
+  <div class="road-facts">
+    <a href={`#day-${day.date}-road`}>{text('自驾', 'Drive')} · {driving}</a>
+    {stay && <a href={`#stay-${stay.id}`}>{text('住宿', 'Stay')} · {stay.name} · {stay.status === 'booked' ? text('已订', 'Booked') : text('待确认', 'Pending')}</a>}
+    <span>{location} · <span>{text('日出约', 'Sunrise ~')} {daylight.sunrise}</span> · <span>{text('日落约', 'Sunset ~')} {daylight.sunset}</span></span>
+  </div>
+  <nav aria-label={text('当天快捷操作', 'Day shortcuts')} data-day-swipe-ignore>
+    {Boolean(day.schedule?.length) && <a href={`#day-${day.date}-timeline`}>{text('时间表', 'Schedule')}</a>}
+    {day.map && <a href={`#day-${day.date}-map`}>{text('地图', 'Map')}</a>}
+    <a href={`#day-${day.date}-road`}>{text('路段与停车', 'Driving & parking')}</a>
+    {Boolean(day.dining?.length) && <a href={`#${diningSectionId(day.date)}`}>{text('用餐', 'Meals')}</a>}
+    <a class="download" href={sheet} download={`${trip.slug}-${day.date}.html`}><Icon name="download" size={14} />{text('保存离线版', 'Save offline')}</a>
+  </nav>
+</section>
+
+<style>
+  .road-summary { background: var(--paper-deep); padding: 12px 16px 3px; margin-bottom: 16px; border-radius: 5px; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+  .key-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; }
+  .key-times a { display: grid; align-content: center; min-height: 44px; }
+  strong { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--confirmed); }
+  strong span, .road-facts span span { display: inline-block; }
+  .road-facts { display: flex; flex-wrap: wrap; gap: 3px 20px; padding-block: 10px; color: var(--ink-soft); border-bottom: 1px solid var(--line); }
+  nav { display: flex; flex-wrap: wrap; gap: 0 18px; color: var(--accent-deep); }
+  nav a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .download { margin-left: auto; }
+  @media (max-width: 600px) {
+    .road-summary { padding: 7px 11px 2px; margin-bottom: 12px; }
+    .key-times { grid-template-columns: 1fr; gap: 0; }
+    .key-times a { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: center; padding-block: 4px; }
+    .key-times a + a { border-top: 1px solid var(--line); }
+    strong { font-size: 13px; }
+    .road-facts { padding: 5px 0 9px; gap: 3px 10px; }
+    nav { gap: 0 12px; }
+    .download { margin-left: 0; }
+  }
+  @media print { .road-summary { display: none; } }
+</style>

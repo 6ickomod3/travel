@@ -201,7 +201,7 @@ for (const folder of folders) {
     coordinates(place.lat, place.lng, `${folder}/${place.id}`);
     checkLocalName(place.localName, `${folder}/${place.id}`);
     coordinateSource(place.coordinateSource, `${folder}/${place.id}`);
-    assert.ok(['sight', 'station', 'airport', 'port', 'stay', 'checkpoint', 'bus-stop', 'town'].includes(place.kind), `${folder}/${place.id}: identify the map-place kind`);
+    assert.ok(['sight', 'station', 'airport', 'port', 'stay', 'checkpoint', 'bus-stop', 'town', 'parking', 'meeting'].includes(place.kind), `${folder}/${place.id}: identify the map-place kind`);
     if (place.coordinateNote !== undefined) assert.ok(typeof place.coordinateNote === 'string' && place.coordinateNote.trim(), `${folder}/${place.id}: coordinate notes must contain text`);
   }
   for (const id of trip.mapRoute ?? []) assert.ok(destinations.has(id), `${folder} route: unknown destination ${id}`);
@@ -248,6 +248,16 @@ for (const folder of folders) {
     checkSources(option.sourceIds, `${folder}/${option.id} dining`);
   }
   const dates = new Set();
+  if (trip.roadTrip) {
+    const { timeZone, chapters } = trip.roadTrip;
+    assert.ok(timeZone && chapters.length && chapters[0].startDate === start, `${folder}: start the road guide on day one`);
+    new Intl.DateTimeFormat('en', { timeZone });
+    chapters.forEach((chapter, index) => {
+      assert.ok(chapter.title && chapter.route && chapter.description, `${folder}: incomplete road chapter`);
+      assert.ok(trip.days.some(day => day.date === chapter.startDate), `${folder}: unknown chapter date`);
+      if (index) assert.ok(chapter.startDate > chapters[index - 1].startDate, `${folder}: order chapters by date`);
+    });
+  }
   for (const day of trip.days) {
     const date = calendarDate(day.date, `${folder} day`);
     assert.ok(date >= start && date <= end, `${folder}: day ${date} is outside the trip`);
@@ -258,7 +268,22 @@ for (const folder of folders) {
     checkSources(day.sourceIds, `${folder}/${date}`);
     checkSights(day.sightIds, `${folder}/${date}`);
     const mainScheduleIds = scheduleIds(day.schedule ?? [], `${folder}/${date} schedule`);
+    if (day.roadGuide) {
+      const label = `${folder}/${date} road guide`;
+      const { driving, daylight, legs, notes, sourceIds } = day.roadGuide;
+      assert.ok(trip.roadTrip && driving && legs.length && notes.length, `${label}: incomplete road guide`);
+      assert.ok(places.has(daylight.placeId), `${label}: unknown daylight location`);
+      for (const time of [daylight.sunrise, daylight.sunset]) assert.match(time, /^([01]\d|2[0-3]):[0-5]\d$/, label);
+      for (const leg of legs) {
+        assert.ok(leg.from && leg.to, `${label}: missing leg endpoint`);
+        for (const value of [leg.distanceKm, leg.minutes]) {
+          if (value !== undefined) assert.ok(Number.isFinite(value) && value > 0, `${label}: invalid leg estimate`);
+        }
+      }
+      checkSources(sourceIds, label);
+    }
     for (const item of day.schedule ?? []) {
+      if (item.quickLabel !== undefined) assert.ok(day.roadGuide && item.id && item.quickLabel.trim(), `${folder}/${date}: name and anchor each key time`);
       const booking = item.activityBooking;
       if (booking === undefined) continue;
       const label = `${folder}/${date}/${item.id ?? item.title} activity booking`;

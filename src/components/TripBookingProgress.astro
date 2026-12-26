@@ -15,7 +15,7 @@ const nightsFor = (stay: TripStay) => stay.checkIns.reduce((total, segment) => t
 const totalNights = stays.reduce((total, stay) => total + nightsFor(stay), 0);
 const bookedNights = stays.filter(stay => stay.status === 'booked').reduce((total, stay) => total + nightsFor(stay), 0);
 const summaries = [
-  { id: 'flights', title: text('航班', 'Flights'), booked: bookedFlights, total: flights.length, unit: text('已确认', 'confirmed'), pending: text('个航班待预订', 'flights to book') },
+  { id: 'flights', title: text('航班', 'Flights'), booked: bookedFlights, total: flights.length, unit: text('已确认', 'confirmed'), pending: text('段机票待确认', 'tickets to verify') },
   { id: 'stays', title: text('住宿', 'Accommodation'), booked: bookedNights, total: totalNights, unit: text('晚已订', 'nights booked'), pending: text('晚待确认', 'nights to confirm') },
 ].filter(summary => summary.total > 0);
 ---

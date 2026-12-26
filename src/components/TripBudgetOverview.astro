@@ -14,27 +14,33 @@ const text = (zh: string, en: string) => locale === 'zh-CN' ? zh : en;
 const money = (value: number) => new Intl.NumberFormat(locale === 'zh-CN' ? 'zh-CN' : 'en-US', { style: 'currency', currency: plan.currency }).format(value);
 const allowanceRange = (minimum: number, maximum = minimum) => minimum === maximum ? money(minimum) : `${money(minimum)} – ${money(maximum)}`;
 const diningOrders = summary.diningBookings.filter(booking => booking.choice.cost?.currency === plan.currency);
+const hasExtras = summary.accommodationExtras > 0;
+const hasTransportRows = summary.additionalTransportRows.length > 0;
 ---
 <section class="trip-budget" id="cost-trip-budget" aria-labelledby="trip-budget-title" data-trip-budget>
   <h3 id="trip-budget-title">{text('行程总预算', 'Trip budget')} · {summary.partySize}{text('人', ' travelers')}</h3>
   <p class="budget-basis">{text('预算包含已知订单金额与各项预估费用。付款状态按各项记录。', 'The budget includes recorded orders and estimated expenses. Payment status follows each record.')}</p>
   <div class="budget-headline-grid">
     <dl class="budget-headline"><dt>{text('当前预算', 'Current estimate')} <span>{plan.currency}</span></dt><dd class="budget-range"><span data-trip-budget-minimum>{money(summary.minimum)}</span>{summary.minimum !== summary.maximum && <><span aria-hidden="true">–</span><span data-trip-budget-maximum>{money(summary.maximum)}</span></>}</dd></dl>
+    {!plan.suggestedReserve && summary.partySize > 1 && <dl class="budget-headline">
+      <dt>{text('平均每人预算', 'Average per traveler')} <span>{plan.currency}</span></dt>
+      <dd class="budget-range">{allowanceRange(summary.minimum / summary.partySize, summary.maximum / summary.partySize)}</dd>
+    </dl>}
     {plan.suggestedReserve && <dl class="budget-headline budget-reserve"><dt>{text('建议准备', 'Suggested reserve')} <span>{plan.currency}</span></dt><dd class="budget-range"><span>{money(plan.suggestedReserve.minimum)}</span><span aria-hidden="true">–</span><span>{money(plan.suggestedReserve.maximum)}</span></dd></dl>}
   </div>
   <div class="budget-groups">
     <section class="budget-group" aria-labelledby="budget-orders-title">
-      <h4 id="budget-orders-title">{text('已订项目与住宿税预留', 'Booked items and estimated accommodation charges')}</h4>
+      <h4 id="budget-orders-title">{hasExtras ? text('已订项目与住宿税预留', 'Booked items and estimated accommodation charges') : text('已知订单金额', 'Recorded orders')}</h4>
       <dl class="budget-lines">
         <div><dt><a href="#cost-accommodation-title">{text('住宿订单', 'Accommodation orders')}</a></dt><dd>{money(summary.accommodationOrders)}</dd></div>
-        {summary.accommodationExtras > 0 && <div><dt>{text('预计另付住宿税', 'Estimated extra accommodation charges')}</dt><dd>{money(summary.accommodationExtras)}</dd></div>}
+        {hasExtras && <div><dt>{text('预计另付住宿税', 'Estimated extra accommodation charges')}</dt><dd>{money(summary.accommodationExtras)}</dd></div>}
         {summary.ticketOrders > 0 && <div><dt><a href="#ticket-options-title">{text('已购交通票券', 'Purchased transport tickets')}</a></dt><dd>{money(summary.ticketOrders)}</dd></div>}
         {diningOrders.map(booking => <div><dt><a href={`#${booking.anchorId}`}>{booking.option.name}</a><small>{paymentStatusLabel(booking.choice.cost!.paymentStatus, locale)}</small></dt><dd>{money(booking.choice.cost!.amount)}</dd></div>)}
         {summary.activityOrders.map(activity => <div><dt><a href={`#${activity.anchorId}`}>{activity.title}</a><small>{activityPaymentLabel(activity.paymentStatus, locale)}</small></dt><dd>{money(activity.cost.amount)}</dd></div>)}
-        <div class="budget-subtotal"><dt>{text('订单与住宿税预算小计', 'Orders and estimated accommodation extras')}</dt><dd data-trip-budget-orders>{money(summary.ordersAndExtras)}</dd></div>
+        <div class="budget-subtotal"><dt>{hasExtras ? text('订单与住宿税预算小计', 'Orders and estimated accommodation extras') : text('订单小计', 'Order subtotal')}</dt><dd data-trip-budget-orders data-trip-budget-base={!hasTransportRows || undefined}>{money(summary.ordersAndExtras)}</dd></div>
       </dl>
     </section>
-    {summary.additionalTransportRows.length > 0 && <section class="budget-group" aria-labelledby="budget-transport-title">
+    {hasTransportRows && <section class="budget-group" aria-labelledby="budget-transport-title">
       <h4 id="budget-transport-title">{text('另付交通', 'Additional transport')}</h4>
       <dl class="budget-lines">
         {summary.additionalTransportRows.map(row => <div><dt><a href="#cost-transport-budget">{row.label}</a></dt><dd>{money(row.amount)}</dd></div>)}
@@ -42,7 +48,7 @@ const diningOrders = summary.diningBookings.filter(booking => booking.choice.cos
       </dl>
     </section>}
   </div>
-  <p class="budget-base"><span>{text('订单、住宿税及另付交通', 'Orders, accommodation extras and additional transport')}</span><strong data-trip-budget-base>{money(summary.base)}</strong></p>
+  {hasTransportRows && <p class="budget-base"><span>{hasExtras ? text('订单、住宿税及另付交通', 'Orders, accommodation extras and additional transport') : text('订单及另付交通', 'Orders and additional transport')}</span><strong data-trip-budget-base>{money(summary.base)}</strong></p>}
   {(plan.allowances.length > 0 || summary.estimatedActivities.length > 0) && <section class="budget-allowances" aria-labelledby="budget-allowances-title">
     <h4 id="budget-allowances-title">{text('费用预估与预留', 'Estimates and allowances')}</h4>
     <dl class="budget-lines">
@@ -72,6 +78,7 @@ const diningOrders = summary.diningBookings.filter(booking => booking.choice.cos
   .budget-reserve { border-color: var(--confirmed-line); background: var(--confirmed-soft); }
   .budget-groups { margin-top: 26px; }
   .budget-group { min-width: 0; }
+  .budget-group:only-child, .budget-headline:only-child { grid-column: 1 / -1; }
   .budget-group h4, .budget-allowances h4 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
   .budget-lines { margin: 0; font-size: 12px; }
   .budget-lines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 10px 14px; padding: 12px 0; }

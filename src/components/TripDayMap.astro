@@ -33,6 +33,7 @@ const kindLabel: Record<TripMapPlace['kind'], string> = {
   sight: text('景点', 'Sight'), station: text('车站', 'Station'), airport: text('机场', 'Airport'),
   port: text('码头', 'Ferry terminal'), stay: text('住宿', 'Stay'), checkpoint: text('步道途经点', 'Trail stop'),
   'bus-stop': text('巴士站', 'Bus stop'), town: text('区域', 'Area'),
+  parking: text('停车场', 'Car park'), meeting: text('集合报到', 'Meeting point'),
 };
 ---
 {panels.length > 0 && <section class:list={['day-map-group', { 'day-map-group-guide': Boolean(day.guide) }]} data-guide-switch={day.guide ? day.date : undefined} data-guide-default={primaryPanel} data-day-swipe-ignore>

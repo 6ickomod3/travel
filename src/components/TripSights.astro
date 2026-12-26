@@ -3,16 +3,19 @@ import Icon from './Icon.astro';
 import LocalPlaceName from './LocalPlaceName.astro';
 import TripReferences from './TripReferences.astro';
 import type { TripSight, TripGalleryPhoto, TripSource } from '../data/types';
+import { getLicensedImageCredit } from '../lib/image-credits';
+import { withBase } from '../lib/urls';
 
 interface Props {
   sights: TripSight[];
   photos: TripGalleryPhoto[];
   sources: TripSource[];
   id: string;
+  inlinePhotos?: boolean;
   locale?: 'zh-CN' | 'en';
 }
 
-const { sights, photos, sources, id, locale = 'en' } = Astro.props;
+const { sights, photos, sources, id, locale = 'en', inlinePhotos } = Astro.props;
 const isZh = locale === 'zh-CN';
 const photosFor = (ids: string[]) => ids.flatMap(photoId => {
   const photo = photos.find(item => item.id === photoId);
@@ -27,12 +30,26 @@ const sourcesFor = (ids?: string[]) => (ids ?? []).flatMap(sourceId => {
   <h3 id={`${id}-sights-title`}>{isZh ? '景点介绍' : 'About the sights'}</h3>
   <div class="sight-grid">
     {sights.map(sight => <article class:list={['sight-card', { 'sight-card-optional': sight.optional }]} id={`${id}-sight-${sight.id}`}>
+      {inlinePhotos && <div class="sight-photos">
+        {photosFor(sight.photoIds).map(photo => {
+          const credit = getLicensedImageCredit(photo.image);
+          return <figure>
+            <a href={withBase(photo.image)} target="_blank" rel="noopener noreferrer">
+              <img src={withBase(photo.image)} alt={photo.alt} loading="lazy" decoding="async" width={credit?.width} height={credit?.height} style={{ objectPosition: credit?.objectPosition }} />
+            </a>
+            {credit && <figcaption>
+              <a href={credit.source} target="_blank" rel="noopener noreferrer">{credit.author ?? photo.title}</a> · <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">{credit.license}</a>
+              {credit.changes && <span> · {credit.changes}</span>}
+            </figcaption>}
+          </figure>;
+        })}
+      </div>}
       <div class="sight-heading"><div class="sight-name"><h4>{sight.name}</h4><LocalPlaceName primaryName={sight.name} localName={sight.localName} /></div>{sight.optional && <span class="sight-optional">{isZh ? '备选' : 'Optional'}</span>}</div>
       <p class="sight-introduction">{sight.introduction}</p>
       {sight.visitNote && <p class="sight-visit-note">{sight.visitNote}</p>}
       <div class="sight-photo-links">
         {photosFor(sight.photoIds).map(photo => <a href={`#photo-${photo.id}`} data-gallery-select={photo.id} aria-label={isZh ? `查看${sight.name}图片` : `View a photo of ${sight.name}`}>
-          {sight.photoIds.length === 1 ? (isZh ? '查看图片' : 'View photo') : photo.title}<Icon name="arrow-up-right" size={13} />
+          {inlinePhotos ? (isZh ? '在相册中查看' : 'View in gallery') : (isZh ? '查看图片' : 'View photo')}{sight.photoIds.length > 1 && ` · ${photo.title}`}<Icon name="arrow-up-right" size={13} />
         </a>)}
       </div>
       <TripReferences sources={sourcesFor(sight.sourceIds)} locale={locale} />
@@ -46,6 +63,11 @@ const sourcesFor = (ids?: string[]) => (ids ?? []).flatMap(sourceId => {
   .sight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .sight-card { min-width: 0; padding: 19px 20px; border: 1px solid var(--line); border-radius: 5px; background: #fbfaf5; }
   .sight-card:only-child { grid-column: 1 / -1; }
+  .sight-photos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+  .sight-photos figure { margin: 0; }
+  .sight-photos img { display: block; width: 100%; height: clamp(165px, 22vw, 285px); object-fit: cover; border-radius: 3px; }
+  .sight-photos figcaption { margin-top: 5px; color: var(--ink-soft); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+  .sight-photos figcaption a { text-decoration: underline; text-underline-offset: 2px; }
   .sight-heading { display: flex; align-items: flex-start; gap: 10px; }
   .sight-name { min-width: 0; }
   .sight-heading h4 { min-width: 0; font-family: var(--sans); font-size: 15px; font-weight: 600; line-height: 1.7; }
@@ -56,6 +78,8 @@ const sourcesFor = (ids?: string[]) => (ids ?? []).flatMap(sourceId => {
   .sight-photo-links a { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 32px; color: var(--accent-deep); font-size: 11px; line-height: 1.8; text-decoration: underline; text-underline-offset: 4px; }
   .sight-photo-links a:hover { color: var(--ink); }
   @media (max-width: 700px) {
+    .sight-photos { grid-auto-flow: row; }
+    .sight-photos img { height: auto; aspect-ratio: 1.7; }
     .sight-grid { grid-template-columns: 1fr; gap: 13px; }
     .sight-card { padding: 18px; }
     .sight-introduction { font-size: 14px; }
@@ -68,6 +92,6 @@ const sourcesFor = (ids?: string[]) => (ids ?? []).flatMap(sourceId => {
     .sight-card { padding: 12px; background: white; break-inside: avoid; }
     .sight-heading h4 { font-size: 11px; }
     .sight-introduction, .sight-visit-note { font-size: 10px; }
-    .sight-photo-links { display: none; }
+    .sight-photos, .sight-photo-links { display: none; }
   }
 </style>

@@ -1,0 +1,199 @@
+---
+import LocalPlaceName from '../../../../components/LocalPlaceName.astro';
+import { trips, type Trip, type TripDay, type TripRoadGuide } from '../../../../data/trips';
+import { diningMealLabel } from '../../../../lib/trip-dining';
+import { resolveDayMap } from '../../../../lib/trip-maps';
+import { formatDate } from '../../../../lib/trips';
+
+// Supply the whole document here so Astro skips the site's prefetch script.
+export const partial = true;
+
+export function getStaticPaths() {
+  return trips.flatMap(trip => trip.days.flatMap(day => day.roadGuide ? [{
+    params: { slug: trip.slug, date: day.date },
+    props: { trip, day, guide: day.roadGuide },
+  }] : []));
+}
+
+interface Props { trip: Trip; day: TripDay; guide: TripRoadGuide }
+const { trip, day, guide } = Astro.props;
+const locale = trip.language ?? 'en';
+const text = (zh: string, en: string) => locale === 'zh-CN' ? zh : en;
+const date = formatDate(day.date, { year: 'numeric', weekday: 'short' }, locale);
+const stay = trip.stays?.find(item => item.id === day.overnightId);
+const daylightPlace = trip.places?.find(place => place.id === guide.daylight.placeId);
+const dining = day.dining ?? [];
+const meals = new Map(trip.diningOptions?.map(option => [option.id, option]));
+const shared = trip.fieldGuide?.sections.filter(section => section.offline) ?? [];
+const views = resolveDayMap(day, trip.places ?? [])?.views ?? [];
+const mainStops = views
+  .filter(view => view.scope === 'activity' || view.scope === 'transport')
+  .flatMap(view => view.stops);
+const stops = mainStops.filter((stop, index) => mainStops.findIndex(other => other.placeId === stop.placeId) === index);
+const schedules = [
+  { title: text('当天行程', 'Itinerary'), items: day.schedule ?? [], notes: day.notes ?? [], alternative: false, description: undefined },
+  ...(day.alternatives ?? []).map(plan => ({
+    title: plan.title, items: plan.schedule, notes: plan.notes, alternative: true, description: plan.description,
+  })),
+];
+---
+<Fragment set:html="<!doctype html>" />
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{date} · {day.title} · {trip.country}</title>
+    <style is:inline>
+      * { box-sizing: border-box; }
+      html { color: #1d312c; background: #f5f4ef; font: 16px/1.6 system-ui, sans-serif; }
+      body { max-width: 49rem; margin: 0 auto; padding: clamp(1rem, 4vw, 2rem); background: white; overflow-wrap: anywhere; }
+      h1, h2, p, ol, ul { margin: 0; }
+      h1, h2 { line-height: 1.3; text-wrap: balance; }
+      h1 { margin: .3em 0 .55em; font-size: clamp(1.5rem, 4vw, 2.05rem); }
+      h2 { margin-bottom: .55em; font-size: 1.13rem; }
+      header { border-top: .25rem solid #215e50; padding-top: .75rem; }
+      .date, .when, .confirmed { color: #175d4e; font-weight: 700; }
+      .date, .facts, .when, .coords, .estimate { font-variant-numeric: tabular-nums; }
+      .date, .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2em 1em; }
+      .date, .subtle, footer { color: #485e58; font-size: .875em; }
+      .facts { padding: .7em .85em; background: #edf5f0; }
+      .stay { margin-top: .45em; }
+      section, footer { border-top: 1px solid #c5d2cc; margin-top: 1.1rem; padding-top: .85rem; }
+      ol { padding: 0; list-style: none; }
+      ul { padding-inline-start: 1.2em; }
+      li + li, .notes, .intro, .meal + .meal { margin-top: .45em; }
+      .intro { margin-bottom: .45em; }
+      li, .meal, .shared { break-inside: avoid; }
+      .when, .status { font-size: .91em; margin-inline-end: .55em; }
+      .status { display: inline-block; margin-inline-start: .4em; }
+      .optional, .alternative h2 { color: #874913; }
+      .alternative { border-top-style: dashed; }
+      .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .6em; }
+      .estimate, .coords, .sun { white-space: nowrap; }
+      .coords { font-size: .94em; user-select: all; }
+      .local-place-name { display: inline-block; margin-inline-start: .5em; font-weight: normal; }
+      .shared { border-inline-start: .2em solid #9f4d2d; border-top: 0; padding: .6em .85em; background: #fbf5ed; }
+      a { color: inherit; text-underline-offset: .2em; }
+      @media screen and (max-width: 36rem) {
+        .when { display: block; }
+        .facts { display: block; }
+        .facts > span { display: block; }
+      }
+      @page { size: A4; margin: 11mm; }
+      @media print {
+        html { font-size: 10pt; line-height: 1.36; color: black; background: white; }
+        body { max-width: none; padding: 0; }
+        header { padding-top: .4em; }
+        h1 { font-size: 16pt; margin: .15em 0 .3em; }
+        h2 { font-size: 11.5pt; margin-bottom: .3em; break-after: avoid; }
+        .facts, .shared { background: white; padding: 0; }
+        .stay { margin-top: .15em; }
+        main { columns: 2; column-gap: 7mm; margin-top: .6em; }
+        section { break-inside: avoid; }
+        section, footer { margin-top: .55em; padding-top: .42em; }
+        section:first-child { margin-top: 0; }
+        li + li, .notes, .intro, .meal + .meal { margin-top: .25em; }
+        .shared { padding-left: .6em; }
+        .date, .subtle, footer, .coords { font-size: 8.5pt; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="date">
+        <time datetime={day.date}>{date} · {trip.country}</time>
+        <span>{text('当地时间', 'Local time')} · {trip.roadTrip?.timeZone}</span>
+      </div>
+      <h1>{day.title}</h1>
+      <div class="facts">
+        <strong>{text('自驾', 'Drive')} · {guide.driving}</strong>
+        <span>
+          {daylightPlace?.name} ·
+          <span class="sun">{text('日出约', 'Sunrise ~')} {guide.daylight.sunrise}</span> ·
+          <span class="sun">{text('日落约', 'Sunset ~')} {guide.daylight.sunset}</span>
+        </span>
+      </div>
+      {stay && <p class="stay">
+        {text('今晚住宿', 'Overnight')} · <strong>{stay.name}</strong> · {stay.location}
+        <span class="status">{stay.status === 'booked' ? text('已预订', 'Booked') : text('待确认', 'Pending')}</span>
+      </p>}
+    </header>
+    <main>
+      {schedules.map(plan => <section class:list={{ alternative: plan.alternative }}>
+        <h2>{plan.alternative && text('备选行程 · ', 'Alternative · ')}{plan.title}</h2>
+        {plan.description && <p class="intro">{plan.description}</p>}
+        <ol>
+          {plan.items.map(item => <li>
+            <span class="when">{item.time}</span>
+            <strong>{item.title}</strong>
+            {item.optional && <span class="status optional">{text('可选', 'Optional')}</span>}
+            {item.activityBooking && <span class="status confirmed">{text('已预订', 'Booked')}</span>}
+            {item.description && <p>{item.description}</p>}
+          </li>)}
+        </ol>
+        {plan.notes.length > 0 && <ul class="notes">{plan.notes.map(note => <li>{note}</li>)}</ul>}
+        {!plan.alternative && day.confirmedNotes?.map(note => <p class="confirmed">{text('已确认', 'Confirmed')} · {note}</p>)}
+      </section>)}
+      <section>
+        <h2>{text('分段车程与路况', 'Driving legs and road notes')}</h2>
+        <ol>
+          {guide.legs.map(leg => <li>
+            <div class="row">
+              <span>{leg.from} → {leg.to}</span>
+              <strong class="estimate">{[
+                leg.distanceKm !== undefined && `${leg.distanceKm} km`,
+                leg.minutes !== undefined && `${leg.minutes} ${text('分钟', 'min')}`,
+              ].filter(Boolean).join(' · ')}</strong>
+            </div>
+            {leg.note && <p>{leg.note}</p>}
+          </li>)}
+        </ol>
+        <p class="subtle">{text('各段车程为估算，不含沿途休息时间。', 'Driving estimates exclude stops and breaks.')}</p>
+        <ul class="notes">{guide.notes.map(note => <li>{note}</li>)}</ul>
+      </section>
+      {stops.length > 0 && <section>
+        <h2>{text('地点坐标（纬度，经度）', 'Locations (latitude, longitude)')}</h2>
+        <ol>
+          {stops.map(({ place, optional, note }) => <li>
+            <div class="row">
+              <strong>
+                {place.kind === 'parking' && text('停车 · ', 'Parking · ')}
+                {place.kind === 'meeting' && text('集合 · ', 'Meet · ')}
+                {place.name}<LocalPlaceName primaryName={place.name} localName={place.localName} />
+                {optional && <span class="status optional">{text('可选', 'Optional')}</span>}
+              </strong>
+              <span class="coords" dir="ltr">{place.lat}, {place.lng}</span>
+            </div>
+            {place.coordinateNote && <p class="subtle">{place.coordinateNote}</p>}
+            {note && <p class="subtle">{note}</p>}
+          </li>)}
+        </ol>
+      </section>}
+      {dining.length > 0 && <section>
+        <h2>{text('用餐建议与补给', 'Meal options and supplies')}</h2>
+        {dining.map(meal => <div class="meal">
+          <strong>{meal.label ?? diningMealLabel(meal.meal, locale)}</strong>
+          {meal.notes?.map(note => <p>{note}</p>)}
+          {meal.choices.map(choice => {
+            const option = meals.get(choice.optionId);
+            return option && <p>
+              <strong>{option.name}</strong>{option.area && ` · ${option.area}`}
+              {choice.requiresItineraryChange && <span class="status optional">{text('需调整行程', 'Route change needed')}</span>}
+              {choice.reservationStatus === 'booked' && <span class="status confirmed">{text('已预订', 'Booked')}</span>}
+              {choice.note && <span> · {choice.note}</span>}
+            </p>;
+          })}
+        </div>)}
+      </section>}
+      {shared.map(section => <section class="shared">
+        <h2>{section.title}</h2>
+        {section.points.map(point => <p>{point}</p>)}
+      </section>)}
+    </main>
+    <footer>
+      {text('分段车程估算', 'Route estimates')} · <a href="https://project-osrm.org/">OSRM</a> /
+      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+    </footer>
+  </body>
+</html>

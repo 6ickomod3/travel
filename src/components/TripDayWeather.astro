@@ -81,7 +81,8 @@ const config = day.weather && primary ? { date: day.date, timeZone: day.weather.
   .weather-scope-note, .weather-source-note, .weather-no-script { margin-top: 12px; color: var(--ink-soft); font-size: 11px; line-height: 1.9; overflow-wrap: anywhere; }
   .weather-source-note a { text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 600px) {
-    .day-weather { grid-template-columns: 54px minmax(0, 1fr); gap: 0 10px; margin-bottom: 16px; padding: 9px 12px 7px; }
+    .day-weather { grid-template-columns: minmax(0, 1fr); margin-bottom: 16px; padding: 9px 12px 7px; }
+    .weather-heading h3 { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
     .weather-footer { gap: 0 5px; }
     .weather-other-locations { grid-template-columns: minmax(0, 1fr); }
     .weather-other-locations > :global(.weather-reading) + :global(.weather-reading) { padding-top: 14px; border-top: 1px solid #dae1d7; }

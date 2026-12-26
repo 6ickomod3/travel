@@ -141,7 +141,7 @@ const transportReferences = transportReferenceIds.flatMap(id => { const source =
     <TripReferences sources={transportReferences} locale={locale} />
     <a class="cost-planning-link" href="#transport">{text('查看全程交通与支付方式', 'View transport and payment details')} <Icon name="arrow-up-right" size={14} /></a>
   </section>}
-  {hasPreparations && <a class="cost-planning-link" href="#preparations">{text('查看交通票券与行前准备', 'View transport tickets and preparations')} <Icon name="arrow-up-right" size={14} /></a>}
+  {hasPreparations && <a class="cost-planning-link" href="#preparations">{ticketOptions.length ? text('查看交通票券与行前准备', 'View transport tickets and preparations') : text('查看行前准备', 'View preparations')} <Icon name="arrow-up-right" size={14} /></a>}
 </TripSection>
 
 <style>

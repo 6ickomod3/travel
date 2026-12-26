@@ -33,7 +33,7 @@ const sourcesFor = (ids?: string[]) => (ids ?? []).flatMap(id => {
 ---
 {groups.length > 0 && <section class="day-dining" id={sectionId} aria-labelledby={`${sectionId}-title`} data-day-dining>
   <div class="dining-heading"><Icon name="coffee" size={18} /><h3 id={`${sectionId}-title`}>{text('用餐选项', 'Meal options')}</h3></div>
-  {groups.some(meal => meal.choices.length > 0) && <p class="dining-choice-note">{text('餐厅为备选；未标记“已订”的选项尚未确认预约。', 'Restaurants are alternatives. Reservations are unconfirmed unless marked booked.')}</p>}
+  {groups.some(meal => meal.choices.some(({ choice }) => choice.reservationStatus !== 'booked')) && <p class="dining-choice-note">{text('未标记“已订”的餐厅为备选。', 'Restaurants are suggestions unless marked booked.')}</p>}
   {groups.map(meal => <section class="dining-meal" aria-labelledby={`${sectionId}-${meal.meal}-${meal.index}-title`} data-dining-meal={meal.meal}>
     <div class="dining-meal-heading"><h4 id={`${sectionId}-${meal.meal}-${meal.index}-title`}>{diningMealLabel(meal.meal, locale)}</h4>{meal.label && <span>{meal.label}</span>}</div>
     {Boolean(meal.notes?.length) && <ul class="dining-meal-notes">{meal.notes!.map(note => <li>{note}</li>)}</ul>}

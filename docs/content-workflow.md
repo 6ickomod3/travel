@@ -337,6 +337,27 @@ and the absence of self references. Ordinary fragment links use the existing
 day/disclosure reveal path and accessible touch targets. Related departures
 retain their complete schedules and maps; these links create no route state.
 
+## Road guides
+
+Set `roadTrip.timeZone` to an IANA zone shared by the trip. Supply ordered
+`chapters` with `startDate`, `title`, `description` and `route`. Start the
+first chapter on the trip's first day. Use actual itinerary dates for links.
+
+Each optional `day.roadGuide` contains a planned `driving` allowance, a
+`daylight` record with a sourced `placeId` and local `sunrise` and `sunset`
+in HH:MM, plus `legs`, `notes` and optional `sourceIds`. Each leg names
+`from` and `to` with optional `distanceKm`, `minutes` and `note`. Document
+routing assumptions, solar calculation and the scope of conditional detours
+in the trip history. Keep these estimates independent of budget and forecast
+data. Add `quickLabel` to important main schedule rows with stable IDs.
+Use sourced map kinds `parking` and `meeting` for direct access links.
+
+Standalone sheets reuse the day, schedule, map stops, overnight stay, meals,
+alternatives and field guide sections marked `offline: true`. Build with
+inline CSS and system fonts. Test the saved HTML with networking disabled,
+including narrow screens and print. Geographic map tiles and weather require
+a connection on the main site.
+
 ## Daily weather data
 
 Optional `TripDay.weather` keeps only forecast configuration in the trip's

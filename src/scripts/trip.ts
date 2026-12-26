@@ -1,5 +1,6 @@
 import { revealGuideTarget } from './trip-guides';
 import { revealDailyMapTarget } from './daily-maps';
+import { localWeatherDate } from '../lib/weather';
 
 type ItineraryMode = 'focus' | 'all';
 
@@ -68,7 +69,13 @@ function initializeTripItinerary(element: HTMLElement) {
   const supportsTouch = typeof TouchEvent !== 'undefined' && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
   const isZh = element.dataset.tripLanguage === 'zh-CN';
   const slug = element.dataset.tripSlug ?? '';
-  let selectedDate = days[0]?.dataset.itineraryDate ?? '';
+  const timeZone = element.dataset.tripTimeZone;
+  const firstDate = days[0]?.dataset.itineraryDate ?? '';
+  const localDay = () => {
+    const today = timeZone && localWeatherDate(timeZone);
+    return today && dates.has(today) ? today : undefined;
+  };
+  let selectedDate = localDay() ?? firstDate;
   let mode: ItineraryMode = 'focus';
   let printSnapshot: PrintSnapshot | undefined;
   let historyTimer: number | undefined;
@@ -81,6 +88,27 @@ function initializeTripItinerary(element: HTMLElement) {
   const text = (zh: string, en: string) => isZh ? zh : en;
   const selectedDay = () => dates.get(selectedDate);
   const selectedIndex = () => days.findIndex(day => day.dataset.itineraryDate === selectedDate);
+
+  if (timeZone) {
+    const jump = document.querySelector<HTMLAnchorElement>('[data-itinerary-jump]');
+    const shortcut = element.querySelector<HTMLAnchorElement>('[data-today]');
+    const refreshToday = () => {
+      if (document.hidden || printSnapshot) return;
+      const today = localDay();
+      if (shortcut) {
+        shortcut.hidden = !today;
+        shortcut.href = today ? `#day-${today}` : '#itinerary';
+      }
+      if (jump) {
+        jump.href = today ? `#day-${today}` : '#itinerary';
+        jump.querySelector('span')!.textContent = today ? text('查看今天行程', 'View today') : text('查看每日行程', 'View itinerary');
+      }
+    };
+    refreshToday();
+    window.addEventListener('pageshow', refreshToday);
+    document.addEventListener('visibilitychange', refreshToday);
+    window.setInterval(refreshToday, 60_000);
+  }
 
   function historyObject(): Record<string, unknown> {
     return history.state && typeof history.state === 'object' && !Array.isArray(history.state)
@@ -336,8 +364,8 @@ function initializeTripItinerary(element: HTMLElement) {
     const view = saved ? saved.view : storedView();
     const target = fragmentTarget(saved?.hash);
     const day = targetDay(target);
-    const keepCurrentView = !view && Boolean(target) && !day && dates.has(selectedDate);
-    selectedDate = day?.dataset.itineraryDate ?? view?.date ?? (keepCurrentView ? selectedDate : days[0]?.dataset.itineraryDate ?? '');
+    const keepCurrentView = !view && Boolean(target) && !day && Boolean(element.dataset.itineraryMode);
+    selectedDate = day?.dataset.itineraryDate ?? view?.date ?? (keepCurrentView ? selectedDate : localDay() ?? firstDate);
     mode = view?.mode ?? (keepCurrentView ? mode : 'focus');
     applyView({ openSelected: !keepCurrentView, openAll: !keepCurrentView && mode === 'all' });
     if (view) {
@@ -415,7 +443,7 @@ function initializeTripItinerary(element: HTMLElement) {
     const url = new URL(anchor.href);
     if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !fragmentTarget(url.hash)) return;
     event.preventDefault();
-    navigateToFragment(url.hash, { focus: event.detail === 0, dateControl: anchor.hasAttribute('data-day-select') });
+    navigateToFragment(url.hash, { focus: event.detail === 0, dateControl: anchor.matches('[data-day-select], [data-today], [data-itinerary-jump]') });
   });
 
   days.forEach(day => day.addEventListener('toggle', () => {
@@ -436,7 +464,7 @@ function initializeTripItinerary(element: HTMLElement) {
     if (printSnapshot) return;
     if (restoreFrame !== undefined) window.cancelAnimationFrame(restoreFrame);
     isRestoringPrint = false;
-    const printDetails = [...document.querySelectorAll<HTMLDetailsElement>('.itinerary-day, .day-alternative, details[data-trip-references], details[data-ticket-details], details[data-trip-section]')];
+    const printDetails = [...document.querySelectorAll<HTMLDetailsElement>('.itinerary-day, .day-alternative, details[data-trip-references], details[data-ticket-details], details[data-trip-section], details[data-road-details]')];
     printSnapshot = {
       date: selectedDate,
       mode,
