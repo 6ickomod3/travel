@@ -1,0 +1,60 @@
+---
+import type { TripRoadGuide } from '../data/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  date: string;
+  windows: NonNullable<TripRoadGuide['photoWindows']>;
+  locale: 'zh-CN' | 'en';
+}
+const { date, windows, locale } = Astro.props;
+const text = (zh: string, en: string) => locale === 'zh-CN' ? zh : en;
+const id = `day-${date}-light`;
+---
+<section class="photo-windows" id={id} aria-labelledby={`${id}-title`}>
+  <header>
+    <h3 id={`${id}-title`}>{text('观星与摄影', 'Sky & photography')}</h3>
+    <span>{text('可选 · 当地时间', 'Optional · Local time')}</span>
+  </header>
+  {windows.map(({ time, title, location, recommended, note, moon }) => <article>
+    <div>
+      <strong>{time}</strong>
+      {moon && <small>{moon}</small>}
+    </div>
+    <div>
+      <h4>{title}{recommended && <span>{text('首选', 'First choice')}</span>}</h4>
+      {location.mapUrl
+        ? <a href={location.mapUrl} target="_blank" rel="noopener noreferrer">{location.name}<Icon name="external" size={13} /></a>
+        : <p class="location">{location.name}</p>}
+      <p>{note}</p>
+    </div>
+  </article>)}
+</section>
+
+<style>
+  .photo-windows { margin-top: 24px; scroll-margin-top: calc(var(--daily-nav-height) + 18px); padding: 18px 22px 4px; border-radius: 6px; background: #203b3b; color: #f9f7ed; overflow-wrap: anywhere; }
+  header, h4 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  header { justify-content: space-between; padding-bottom: 12px; }
+  h3, h4 { font: 600 15px/1.6 var(--sans); }
+  header span, small { color: #c2d5d0; font-size: 12px; }
+  article { display: grid; grid-template-columns: minmax(170px, 29%) 1fr; gap: 6px 22px; padding-block: 14px; border-top: 1px solid #ffffff35; break-inside: avoid; }
+  strong { color: #ffdda6; font-size: 14px; font-variant-numeric: tabular-nums; }
+  small { display: block; margin-top: 3px; line-height: 1.75; }
+  h4 span { color: #ffdda6; font-size: 11px; font-weight: 500; }
+  p, a { color: #e0eae6; font-size: 13px; line-height: 1.85; }
+  a, .location { color: #ffdda6; margin-block: 3px; }
+  a { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+  a svg { flex-shrink: 0; }
+  @media (max-width: 650px) {
+    .photo-windows { padding: 14px 15px 2px; }
+    article { grid-template-columns: minmax(0, 1fr); }
+    a { min-height: 40px; }
+  }
+  @media print {
+    .photo-windows { background: white; color: black; border: 1px solid #aaa; padding: 9px; margin-top: 10px; }
+    article { padding-block: 6px; border-top-color: #ccc; }
+    header { padding-bottom: 5px; }
+    h3, h4, p, a, strong, small, header span, h4 span, .location { color: black; font-size: 10px; }
+    a { min-height: 0; }
+  }
+</style>

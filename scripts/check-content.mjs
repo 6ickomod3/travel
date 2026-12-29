@@ -250,9 +250,11 @@ for (const folder of folders) {
   const dates = new Set();
   if (trip.roadTrip) {
     const { timeZone, chapters } = trip.roadTrip;
+    checkLocalName(trip.roadTrip.countryLocalName, `${folder} country`);
     assert.ok(timeZone && chapters.length && chapters[0].startDate === start, `${folder}: start the road guide on day one`);
     new Intl.DateTimeFormat('en', { timeZone });
     chapters.forEach((chapter, index) => {
+      checkLocalName(chapter.localName, `${folder} chapter ${chapter.startDate}`);
       assert.ok(chapter.title && chapter.route && chapter.description, `${folder}: incomplete road chapter`);
       assert.ok(trip.days.some(day => day.date === chapter.startDate), `${folder}: unknown chapter date`);
       if (index) assert.ok(chapter.startDate > chapters[index - 1].startDate, `${folder}: order chapters by date`);
@@ -268,11 +270,22 @@ for (const folder of folders) {
     checkSources(day.sourceIds, `${folder}/${date}`);
     checkSights(day.sightIds, `${folder}/${date}`);
     const mainScheduleIds = scheduleIds(day.schedule ?? [], `${folder}/${date} schedule`);
+    if (day.languageNote) {
+      const label = `${folder}/${date} language note`;
+      const note = day.languageNote;
+      checkLocalName(note, label);
+      assert.ok(note.meaning.trim() && note.context.trim() && note.sourceIds.length, `${label}: include a gloss, context and sources`);
+      checkSources(note.sourceIds, label);
+    }
     if (day.roadGuide) {
       const label = `${folder}/${date} road guide`;
       const { driving, daylight, legs, notes, sourceIds } = day.roadGuide;
       assert.ok(trip.roadTrip && driving && legs.length && notes.length, `${label}: incomplete road guide`);
       assert.ok(places.has(daylight.placeId), `${label}: unknown daylight location`);
+      for (const window of day.roadGuide.photoWindows ?? []) {
+        assert.ok(window.title.trim() && window.time.trim() && window.location.name.trim() && window.note.trim(), `${label}: incomplete viewing window`);
+        if (window.location.mapUrl) assert.equal(new URL(window.location.mapUrl).protocol, 'https:', `${label}: use HTTPS for maps`);
+      }
       for (const time of [daylight.sunrise, daylight.sunset]) assert.match(time, /^([01]\d|2[0-3]):[0-5]\d$/, label);
       for (const leg of legs) {
         assert.ok(leg.from && leg.to, `${label}: missing leg endpoint`);

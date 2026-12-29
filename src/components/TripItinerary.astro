@@ -69,7 +69,11 @@ const stayDateRange = stayStartDate && stayEndDate
   ? formatDateRange({ startDate: stayStartDate, endDate: stayEndDate }, dateLocale)
   : undefined;
 const stayStatus = (stay: TripStay) => stay.status === 'booked' ? text('已订', 'Booked') : text('待确认', 'Awaiting confirmation');
-const hasPreparations = practicalNotes.length > 0 || ticketOptions.length > 0 || bookingWindows.length > 0 || Boolean(trip.stampGuide) || Boolean(trip.transport) || Boolean(trip.fieldGuide);
+const recommendedPhotos = trip.days.flatMap(day =>
+  (day.roadGuide?.photoWindows ?? []).filter(window => window.recommended)
+    .map(({ title, time }) => ({ title, time, href: `#day-${day.date}-light` }))
+);
+const hasPreparations = practicalNotes.length > 0 || ticketOptions.length > 0 || bookingWindows.length > 0 || recommendedPhotos.length > 0 || Boolean(trip.stampGuide) || Boolean(trip.transport) || Boolean(trip.fieldGuide);
 const photoCredit = trip.coverCredit.replace(/^(?:Photo:|图片来源：|图片：)\s*/i, '');
 const heroImage = getImageCredit(trip.cover);
 const heroCredit = getLicensedImageCredit(trip.cover);
@@ -90,7 +94,10 @@ const heroCredit = getLicensedImageCredit(trip.cover);
     {hasRecap && <TripViewNav trip={trip} current="plan" />}
 
     <section class:list={['trip-hero', 'container', { 'trip-hero-with-gallery': gallery.length > 0, 'road-hero': trip.roadTrip }]} aria-labelledby="trip-title">
-      {trip.roadTrip && <h1 class="road-title" id="trip-title">{trip.title}</h1>}
+      {trip.roadTrip && <h1 class="road-title" id="trip-title">
+        <LocalPlaceName primaryName={trip.country} localName={trip.roadTrip.countryLocalName} />
+        {trip.title}
+      </h1>}
       <div class="trip-hero-copy">
         <div class="trip-hero-heading">
           {!trip.roadTrip && <>
@@ -161,6 +168,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
           const lastDate = trip.days.filter(day => !chapters[index + 1] || day.date < chapters[index + 1].startDate).at(-1)!.date;
           return <a href={`#day-${chapter.startDate}`}>
             <h3>{chapter.title}<span>{date(chapter.startDate)} – {date(lastDate)}</span><Icon name="arrow-down" size={16} /></h3>
+            <LocalPlaceName primaryName={chapter.title} localName={chapter.localName} />
             <p>{chapter.description}</p><small>{chapter.route}</small>
           </a>;
         })}
@@ -193,6 +201,13 @@ const heroCredit = getLicensedImageCredit(trip.cover);
       {(ticketOptions.length > 0 || bookingWindows.length > 0) && <TripPlanning ticketOptions={ticketOptions} bookingWindows={bookingWindows} sources={sources} locale={locale} travelers={trip.travelers} selectedTicketOptionId={trip.selectedTicketOptionId} />}
       {trip.transport && <TripTransport plan={trip.transport} sources={sources} locale={locale} />}
       {trip.stampGuide && <TripStampGuide guide={trip.stampGuide} sources={sources} locale={locale} />}
+      {recommendedPhotos.length > 0 && <nav class="photo-planner" id="photo-planner" aria-labelledby="photo-planner-title">
+        <h3 id="photo-planner-title">{text('观星与摄影 · 首选时段', 'Best times for sky watching and photography')}</h3>
+        <p>{text('按当地日期和时间列出。凌晨的观星提示收在前一晚的行程里。天气不好或累了就跳过。', 'Local dates and times. Look under the previous evening for outings after midnight. Skip if tired or in poor weather.')}</p>
+        <div>{recommendedPhotos.map(({ href, title, time }) => <a href={href}>
+          <strong>{time}<Icon name="arrow-up-right" size={15} /></strong>{title}
+        </a>)}</div>
+      </nav>}
       {trip.fieldGuide && <TripFieldGuide guide={trip.fieldGuide} sources={sources} locale={locale} roadTrip={Boolean(trip.roadTrip)} />}
       {practicalNotes.length > 0 && <aside class="practical-panel"><div class="preparation-panel-heading"><Icon name="compass" size={20} /><h3>{text('行李、餐食与换乘', 'Luggage, meals, and connections')}</h3></div><ul class="practical-list">{practicalNotes.map(note => <li>{note}</li>)}</ul></aside>}
     </section>}
@@ -256,7 +271,9 @@ const heroCredit = getLicensedImageCredit(trip.cover);
   .road-hero .trip-hero-figure { grid-area: 1 / 1; }
   .road-hero .trip-hero-image { height: var(--cover-height); }
   .road-hero .trip-hero-image::after { background: linear-gradient(transparent 44%, #0c221ec9); }
-  .road-title { grid-area: 1 / 1; align-self: start; display: flex; align-items: end; min-height: var(--cover-height); padding: clamp(16px, 3vw, 40px); z-index: 1; font-family: var(--serif); font-size: clamp(34px, 4.8vw, 74px); font-weight: 400; color: #fffdf7; line-height: 1.25; }
+  .road-title { grid-area: 1 / 1; align-self: start; display: flex; flex-direction: column; justify-content: end; min-height: var(--cover-height); padding: clamp(16px, 3vw, 40px); z-index: 1; font-family: var(--serif); font-size: clamp(34px, 4.8vw, 74px); font-weight: 400; color: #fffdf7; line-height: 1.25; }
+  .road-title :global(.local-place-name) { margin: 0 0 3px; color: inherit; font-size: clamp(14px, 1.55vw, 22px); letter-spacing: .09em; text-shadow: 0 1px 6px #081f22; }
+  .route-chapters :global(.local-place-name) { color: var(--confirmed); font-size: 14px; }
   .road-hero .trip-photo-credits { margin-top: 5px; text-align: right; }
   .road-hero .trip-hero-copy { align-items: center; }
   .road-hero .trip-hero-copy .trip-summary { margin-top: 0; font-size: 15px; }
@@ -276,6 +293,13 @@ const heroCredit = getLicensedImageCredit(trip.cover);
   .route-overview li > span:first-child { border: 1px solid var(--line); padding: 5px 12px; border-radius: 4px; background: #fbfaf5; }
   .route-overview-arrow { color: var(--accent-deep); }
   .trip-preparations-section { padding-block: 64px; border-top: 1px solid var(--line); }
+  .photo-planner { margin-bottom: 28px; break-inside: avoid; }
+  .photo-planner h3 { font: 600 18px/1.6 var(--sans); }
+  .photo-planner p { margin: 5px 0 14px; color: var(--ink-soft); font-size: 13px; line-height: 1.8; }
+  .photo-planner div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); column-gap: 26px; }
+  .photo-planner a { border-top: 1px solid var(--line); padding-block: 12px; font-size: 13px; line-height: 1.8; }
+  .photo-planner strong { display: flex; justify-content: space-between; align-items: center; color: var(--confirmed); font-variant-numeric: tabular-nums; }
+  .photo-planner a:hover strong { color: var(--accent-deep); }
   .stay-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; padding: 16px 19px; margin-bottom: 22px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper-deep); }
   .stay-summary > span { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; }
   .stay-summary > span:last-child { color: var(--ink-soft); margin-left: auto; font-size: 11px; }
@@ -360,6 +384,7 @@ const heroCredit = getLicensedImageCredit(trip.cover);
   }
   @media print {
     .road-title { display: block; min-height: 0; padding: 0; font-size: 38px; color: var(--ink); }
+    .road-title :global(.local-place-name) { text-shadow: none; }
     .trip-hero-with-gallery .trip-hero-copy { display: block; }
     .trip-hero-with-gallery .trip-hero-copy h1 { font-size: 38px; }
     .trip-summary-translation { margin-top: 5px; font-size: 10px; line-height: 1.8; }

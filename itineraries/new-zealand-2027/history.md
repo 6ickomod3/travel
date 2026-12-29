@@ -60,23 +60,28 @@ Original receipt dates were not recorded. The originals are under ignored
   `d8a5c43f983f4510f2eedb1b59190d98ffef2caa2860620f160ba3bfbd2063ce`.
   The archive includes the v3 handbook, workbook, offline index and private
   documents. Only shared trip planning facts are used in public content.
+- [2026-12-29-01-v4-update.txt](inputs/2026-12-29-01-v4-update.txt)
+  preserves the owner's request to apply v4, add te reo Māori in context
+  and publish the updated guide. Archived the complete submission from the
+  sibling trip folder, `New_Zealand_2027_Offline_v4.zip`, on December 29,
+  2026 as `2026-12-29-01-offline-v4.original.zip` in ignored private storage.
+  Verified SHA-256
+  `5ce6a458a28b69a17da2b5bdae3dfcbd4724a132151bcfe2333bc6efb03da16e`.
+  The handbook, workbook, offline index and confirmations inform the shared
+  plan. The original documents, personal details and booking identifiers
+  remain private.
 
 ## Open information
 
-- Check cancellation of the former Glow Worm Motel booking before its
-  February 3 free-cancellation deadline. Only Palm Court Motel is in the
-  route, overnight list and costs.
-- The v3 itinerary gives times for MU7281, QF134 and MU750 but supplied
-  no e-tickets for these legs. Verify tickets, the Brisbane connection,
-  travel documents, baggage transfer and both onward boarding passes.
-- Check the second-driver arrangements and the South Island rental price
-  difference. Confirm road permissions for Mangatepopo and Crown Range.
-  Arrange BKs and TOP 10 transfers, verify the winery return bus, and
-  confirm Soda Springs access, Te Puia, Kiwi Park and Skyline.
-- Check payments for Plateau Lodge, Red Tussock Motel, WanaHaka and
-  Glacier Explorers. Black Labyrinth is prepaid with a provisional amount.
-  The v3 payment update supersedes the older heli-hike payment instruction.
-  Check the operator's balance, traveler correction and both risk forms.
+- MU7281, QF134 and MU750 still lack e-ticket evidence in the supplied
+  files. Verify the flights, Brisbane connection, boarding passes and
+  baggage transfer. Arrange insurance with suitable activity coverage.
+- Check both rental agreements, road permissions and second-driver coverage.
+  Arrange BKs and TOP 10 transfers and verify the winery return bus.
+  Save the registration, admission and cruise documents offline.
+- Glacier Explorers payment and the amount paid for Black Labyrinth
+  still need receipts. Complete both heli-hike waivers after arrival in
+  New Zealand and check the traveler correction at the desk.
 - Hooker Valley access depends on the trail's open segments. The linked
   February 18–19 option depends on an actual heli-hike rebooking that
   preserves the afternoon Glacier Explorers check-in on the 19th.
@@ -154,3 +159,34 @@ Original receipt dates were not recorded. The originals are under ignored
   drivers separately as estimates and Rātā within meals. Track the updated
   lodging and heli-hike payments independently of reservations. The budget
   excludes airfares and individual spending.
+- December 29, 2026. The owner authorized publication of the v4 update
+  with contextual te reo Māori. Retained the February 7–21 shared scope
+  and the February 11 Onsen correction. Used the dated handbook for
+  activities and the workbook and confirmations for payments and entry
+  conditions. Kept private records and individual arrangements out of
+  the public guide.
+- The cancellation of Glow Worm Motel is confirmed. All 14 nights are
+  paid. The South Island base rental balance is settled. Additional
+  drivers remain estimated. Updated road exclusions, insurance, shuttles
+  and offline reminders. The February 9 Soda Springs registration covers
+  two people and does not reserve parking.
+- Replaced allowances for Te Puia, Kiwi Park and Skyline with paid
+  orders. Use the booked five Luge rides each, with a 19:00 target for
+  the descent queue and 19:10 as the latest time to protect dinner.
+  For February 18 use the handbook's 07:55 departure within the workbook's
+  08:00 limit. Keep the 08:25 check-in and 08:45–11:45 heli-hike.
+  The revised shared land estimate is NZD 14,665.62 including
+  NZD 9,227.75 in documented payments. The provisional Tubing amount
+  remains outside known orders and payments.
+- Added the twelve optional night outings and six mountain photography
+  windows from v4. Show the actual viewing dates in New Zealand local
+  time and group post-midnight options with the preceding evening.
+  The six recommended links in Preparations reuse those entries.
+  The supplied map searches are for optional viewing sites only.
+- Added Aotearoa and the two island names, local names on relevant
+  maps, photos and sights, and a daily word, story or expression.
+  Followed the linked local, iwi, museum, council, educational and
+  dictionary sources for spelling and context. A lake, river or former
+  settlement name applies to that feature alone. Kept the English route
+  labels and Chinese explanations. The language notes and viewing
+  opportunities also appear on the standalone sheets.

@@ -342,6 +342,12 @@ retain their complete schedules and maps; these links create no route state.
 Set `roadTrip.timeZone` to an IANA zone shared by the trip. Supply ordered
 `chapters` with `startDate`, `title`, `description` and `route`. Start the
 first chapter on the trip's first day. Use actual itinerary dates for links.
+Use `TripLocalName` for an optional `roadTrip.countryLocalName` and each
+chapter's `localName`. Preserve the spelling used by the relevant community.
+An optional `day.languageNote` supplies `text` in its original `language`
+(BCP 47), a short `meaning` and `context` in the trip language, and
+`sourceIds` for the daily references. Distinguish traditional accounts and
+regional names from literal translations.
 
 Each optional `day.roadGuide` contains a planned `driving` allowance, a
 `daylight` record with a sourced `placeId` and local `sunrise` and `sunset`
@@ -352,8 +358,17 @@ in the trip history. Keep these estimates independent of budget and forecast
 data. Add `quickLabel` to important main schedule rows with stable IDs.
 Use sourced map kinds `parking` and `meeting` for direct access links.
 
+Each optional `roadGuide.photoWindows` entry has a `title`, `time`,
+`location` with a `name` and optional HTTPS `mapUrl`, and a short `note`.
+Include the actual local date in `time` and the date of moonset in `moon`
+when it could be ambiguous. Keep after-midnight outings on the day that
+plans the evening. Use `recommended: true` to link from Preparations to
+that day's viewing guidance. Keep optional outings out of scheduled stops,
+route lines and driving totals.
+
 Standalone sheets reuse the day, schedule, map stops, overnight stay, meals,
-alternatives and field guide sections marked `offline: true`. Build with
+alternatives, language note, photo windows and field guide sections marked
+`offline: true`. Build with
 inline CSS and system fonts. Test the saved HTML with networking disabled,
 including narrow screens and print. Geographic map tiles and weather require
 a connection on the main site.

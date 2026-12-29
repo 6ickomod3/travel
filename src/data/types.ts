@@ -305,6 +305,15 @@ export interface TripRoadGuide {
   /** Planned driving allowance, independent of route estimates. */
   driving: string;
   daylight: { placeId: string; sunrise: string; sunset: string };
+  /** Optional outings belong to the planning day. The time includes the actual viewing date. */
+  photoWindows?: Array<{
+    title: string;
+    time: string;
+    location: { name: string; mapUrl?: string };
+    recommended?: true;
+    moon?: string;
+    note: string;
+  }>;
   legs: Array<{ from: string; to: string; distanceKm?: number; minutes?: number; note?: string }>;
   notes: string[];
   sourceIds?: string[];
@@ -319,6 +328,14 @@ export interface TripDay {
   /** Live forecasts fetched in the browser; no forecast values belong in the plan. */
   weather?: TripDayWeather;
   roadGuide?: TripRoadGuide;
+  /** A word, expression or name in its original language, with a trip-language gloss. */
+  languageNote?: {
+    text: string;
+    language: string;
+    meaning: string;
+    context: string;
+    sourceIds: string[];
+  };
   /** Relevant official maps, terrain figures and practical checkpoint guidance. */
   guide?: TripDayGuide;
   title: string;
@@ -540,7 +557,8 @@ export interface TripBudget {
 export interface Trip {
   roadTrip?: {
     timeZone: string;
-    chapters: Array<{ startDate: string; title: string; route: string; description: string }>;
+    countryLocalName?: TripLocalName;
+    chapters: Array<{ startDate: string; title: string; localName?: TripLocalName; route: string; description: string }>;
   };
   slug: string;
   title: string;

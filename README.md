@@ -160,6 +160,10 @@ day selection, chapter links, key times, driving estimates, daylight and
 parking guidance. Each configured day has a downloadable HTML sheet at
 `/trips/<slug>/days/<date>/` under the site's base path. It includes stop
 coordinates, meal options and selected field guidance and opens offline.
+Use `countryLocalName` and chapter `localName` for local names on the cover
+and island or regional headings. A sourced daily `languageNote` introduces
+a word or phrase in context. Optional `roadGuide.photoWindows` list viewing
+opportunities by local date and time. Both features work on the saved sheet.
 
 Optional daily `weather` references those same sourced place IDs and records
 an explicit destination `timeZone`. A compact primary forecast appears above

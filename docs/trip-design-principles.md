@@ -97,6 +97,12 @@ Road days start with linked key times, overnight stay, driving allowance,
 estimated daylight and a download for the standalone day sheet. Keep detailed
 legs and parking in a disclosure reachable directly from this summary.
 Reuse the gallery's photos and attribution alongside sightseeing notes.
+When supplied, place a local name alongside the cover or chapter title.
+Introduce a sourced word or phrase after the day's description with a short
+explanation tied to that day's experience. Keep photo opportunities separate
+from the timetable. Show the local viewing date even when the outing belongs
+to the previous evening. Link recommended times from Preparations and keep
+the full guidance available offline.
 
 After the day title and any road summary, show a compact forecast when configured, then the daily
 map or guide. When route choices or linked-date options are present, add a

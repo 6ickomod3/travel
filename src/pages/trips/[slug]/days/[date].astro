@@ -80,7 +80,7 @@ const schedules = [
         .facts { display: block; }
         .facts > span { display: block; }
       }
-      @page { size: A4; margin: 11mm; }
+      @page { size: A4; margin: 9mm; }
       @media print {
         html { font-size: 10pt; line-height: 1.36; color: black; background: white; }
         body { max-width: none; padding: 0; }
@@ -90,8 +90,7 @@ const schedules = [
         .facts, .shared { background: white; padding: 0; }
         .stay { margin-top: .15em; }
         main { columns: 2; column-gap: 7mm; margin-top: .6em; }
-        section { break-inside: avoid; }
-        section, footer { margin-top: .55em; padding-top: .42em; }
+        section, footer { margin-top: .5em; padding-top: .35em; }
         section:first-child { margin-top: 0; }
         li + li, .notes, .intro, .meal + .meal { margin-top: .25em; }
         .shared { padding-left: .6em; }
@@ -135,6 +134,21 @@ const schedules = [
         {plan.notes.length > 0 && <ul class="notes">{plan.notes.map(note => <li>{note}</li>)}</ul>}
         {!plan.alternative && day.confirmedNotes?.map(note => <p class="confirmed">{text('已确认', 'Confirmed')} · {note}</p>)}
       </section>)}
+      {guide.photoWindows && <section class="alternative">
+        <h2>{text('观星与摄影 · 可选', 'Sky & photography · Optional')}</h2>
+        <ol>
+          {guide.photoWindows.map(window => <li>
+            <span class="when">{window.time}</span>
+            <strong>{window.title}{window.recommended && text(' · 首选', ' · First choice')}</strong>
+            <p>{window.location.name}{window.moon && <> · {window.moon}</>}</p>
+            <p>{window.note}</p>
+          </li>)}
+        </ol>
+      </section>}
+      {day.languageNote && <section>
+        <h2><span lang={day.languageNote.language} dir="auto">{day.languageNote.text}</span> · {day.languageNote.meaning}</h2>
+        <p>{day.languageNote.context}</p>
+      </section>}
       <section>
         <h2>{text('分段车程与路况', 'Driving legs and road notes')}</h2>
         <ol>

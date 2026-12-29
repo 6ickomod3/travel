@@ -8,6 +8,7 @@ import TripDining from './TripDining.astro';
 import TripDayPoem from './TripDayPoem.astro';
 import TripDayWeather from './TripDayWeather.astro';
 import TripRoadSummary from './TripRoadSummary.astro';
+import TripPhotoWindows from './TripPhotoWindows.astro';
 import TripDayRouteOptions from './TripDayRouteOptions.astro';
 import TripLinkedPlans from './TripLinkedPlans.astro';
 import LocalPlaceName from './LocalPlaceName.astro';
@@ -113,6 +114,10 @@ const isThisJapan = trip.slug === 'japan-2026';
             <TripDayMap day={day} places={trip.places ?? []} sources={sources} locale={locale} />
             <TripDayPoem poem={day.poem} locale={locale} />
             <p class="day-description">{day.description}</p>
+            {day.languageNote && <aside class="language-note" aria-label={text('当地用语', 'Local language')}>
+              <p><strong lang={day.languageNote.language} dir="auto">{day.languageNote.text}</strong><span>{day.languageNote.meaning}</span></p>
+              <p>{day.languageNote.context}</p>
+            </aside>}
             {isThisJapan && (day.type === 'arrival' || day.type === 'departure') && <p class="travel-day-note"><Icon name="train" size={15} />{day.type === 'arrival' ? text('抵达日：办理入境、入住和整理行李，不安排景点。', 'Arrival day: immigration, check-in, and unpacking; no sightseeing planned.') : text('返程日：退房、机场和回程，不安排景点。', 'Departure day: check-out, airport, and the journey home; no sightseeing planned.')}</p>}
 
             <div class="day-essential-info">
@@ -156,6 +161,7 @@ const isThisJapan = trip.slug === 'japan-2026';
               </li>)}
             </ol> : day.ideas.length > 0 && <><span class="day-ideas-title">{text('备选活动', 'Suggested activities')} · {cityName(day.destinationId).toUpperCase()}</span><ul class="day-ideas">{day.ideas.map(idea => <li>{idea}</li>)}</ul></>}
 
+            {road?.photoWindows && <TripPhotoWindows date={day.date} windows={road.photoWindows} locale={locale} />}
             <TripSights sights={sightsFor(day.sightIds)} photos={gallery} sources={sources} id={`day-${day.date}`} locale={locale} inlinePhotos={Boolean(road)} />
             {day.hike && day.guide?.kind !== 'hike' && <aside class="hike-card" aria-label={text('当天徒步信息', 'Walking information')}>
               <p class="hike-route"><Icon name="compass" size={18} /> {day.hike.route}</p>
@@ -196,7 +202,7 @@ const isThisJapan = trip.slug === 'japan-2026';
                 </div>
               </details>)}
             </div>}
-            <TripReferences sources={sourcesFor(day.sourceIds)} locale={locale} label={text('当天资料', 'Day sources')} />
+            <TripReferences sources={sourcesFor([...new Set([...(day.sourceIds ?? []), ...(day.languageNote?.sourceIds ?? [])])])} locale={locale} label={text('当天资料', 'Day sources')} />
             <TripDining date={day.date} meals={day.dining ?? []} options={trip.diningOptions ?? []} sources={sources} locale={locale} />
           </div>
         </details>;
@@ -257,6 +263,11 @@ const isThisJapan = trip.slug === 'japan-2026';
   .daily-itinerary .travel-day-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: var(--ink); font-size: 12px; }
   .daily-itinerary .travel-day-note > svg { margin-top: 4px; }
   .day-essential-info:empty { display: none; }
+  .language-note { margin: 16px 0; padding: 2px 0 2px 16px; border-inline-start: 2px solid var(--confirmed-line); break-inside: avoid; overflow-wrap: anywhere; }
+  .language-note p { color: var(--ink-soft); font-size: 13px; line-height: 1.85; }
+  .language-note p:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; color: var(--confirmed); }
+  .language-note strong { font: 500 23px/1.4 var(--serif); }
+  .language-note span { font-size: 12px; }
   .road-details { margin-top: 16px; padding: 0 15px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
   .road-details summary { padding-block: 12px; font-weight: 600; cursor: pointer; }
   .road-details ol { margin: 0; padding: 0; list-style: none; }
@@ -406,6 +417,9 @@ const isThisJapan = trip.slug === 'japan-2026';
     .daily-itinerary .day-title, .daily-itinerary:lang(zh-CN) .day-title { grid-column: auto; grid-row: auto; font-size: 17px; line-height: 1.5; }
     .daily-itinerary .day-content, .daily-itinerary .day-content.has-schedule { padding: 0 0 15px; }
     .daily-itinerary .day-content > p, .daily-itinerary .day-description { font-size: 11px; }
+    .language-note { margin-block: 8px; }
+    .language-note p, .language-note span { font-size: 10px; }
+    .language-note strong { font-size: 15px; }
     .daily-itinerary .day-timeline { margin-top: 12px; }
     .daily-itinerary .timeline-entry { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding-block: 9px; break-inside: avoid; }
     .daily-itinerary .timeline-time, .daily-itinerary .timeline-description, .daily-itinerary .day-important-notes ul { font-size: 10px; }

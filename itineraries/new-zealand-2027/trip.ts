@@ -113,7 +113,7 @@ const places: NonNullable<Trip['places']> = [
     lat: -44.9405627,
     lng: 168.8350761,
     coordinateSource: openStreetMapPoint('node/666995206'),
-    localName: { text: 'Kā Muriwai', language: 'mi' },
+    localName: { text: 'Kā-Muriwai', language: 'mi' },
   },
   {
     id: 'wanaka',
@@ -259,6 +259,7 @@ const places: NonNullable<Trip['places']> = [
   {
     id: 'huka',
     name: 'Huka Falls',
+    localName: { text: 'Te Waiheke o Huka', language: 'mi' },
     kind: 'sight',
     lat: -38.648754,
     lng: 176.0899194,
@@ -628,7 +629,7 @@ const destinationDescriptions: Partial<Record<string, string>> = {
   auckland: '在 Auckland Airport 会合租车，北岛自驾结束后返回机场附近住宿。次日从 Auckland 飞往 Queenstown。',
   otorohanga: '北岛第一晚住在 Ōtorohanga 的 Palm Court Motel，次晨开车到 Waitomo。',
   waitomo: '在 Ruakuri Cave 参加 Black Labyrinth Tubing，下午转往 National Park Village。',
-  tongariro: '住在 National Park Village，次日到 Tongariro National Park 走 Soda Springs Walk 和 Taranaki Falls Walk。',
+  tongariro: '路牌上的 Waimarino 就是原来的 National Park Village。次日到 Tongariro National Park 走 Soda Springs Walk 和 Taranaki Falls Walk。',
   taupo: '看 Huka Falls 后住在 Taupō，次日早上向 Rotorua 出发。',
   rotorua: '同一天安排 Wai-O-Tapu 与 Te Puia，之后回 Auckland Airport 附近。',
   queenstown: '抵达南岛后到 Kiwi Park 看 Kiwi，再搭 Skyline Gondola 俯瞰 Lake Wakatipu，晚上去 Rātā 用餐。',
@@ -1006,6 +1007,39 @@ const dailyMaps = {
   },
 } satisfies Record<string, NonNullable<Trip['days'][number]['map']>>;
 
+const photoLocations = {
+  ruakuri: {
+    name: 'Ruakuri Scenic Reserve Car Park',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Ruakuri+Scenic+Reserve+Car+Park+Waitomo+New+Zealand',
+  },
+  raurimu: {
+    name: '备选 · Raurimu Spiral Lookout',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=22+Raurimu+Road+Raurimu+New+Zealand',
+  },
+  wharewaka: {
+    name: 'Wharewaka Point · Four Mile Bay',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Wharewaka+Point+Four+Mile+Bay+Stanley+Street+Taupo+New+Zealand',
+  },
+  top10: { name: 'Queenstown TOP 10 Holiday Park' },
+  teAnau: {
+    name: 'Te Anau Lakefront · Visitor Centre',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Fiordland+National+Park+Visitor+Centre+1+Lakefront+Drive+Te+Anau+New+Zealand',
+  },
+  glendhu: {
+    name: 'Glendhu Bay Lookout',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Glendhu+Bay+Lookout+Wanaka+New+Zealand',
+  },
+  lodge: { name: 'Aoraki Mt Cook Alpine Lodge' },
+  peters: {
+    name: 'Peter’s Lookout · SH80',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Tapataia+Mahaka+Peter%27s+Lookout%2C+Mount+Cook+Road%2C+Ben+Ohau%2C+New+Zealand&query_place_id=ChIJWZVsQaoDK20R98KecKWBWPo',
+  },
+  pukaki: {
+    name: 'Lake Pukaki Viewpoint · SH8',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=5098+Tekapo-Twizel+Road+Ben+Ohau+New+Zealand',
+  },
+};
+
 // Use the workbook conversion rate before rounding the combined rental costs.
 const cnyPerNzd = 3.587702184;
 
@@ -1027,19 +1061,22 @@ const trip = {
   destinations,
   places,
   mapRoute,
-  routeNote: '2 月 7 日在 Auckland Airport 会合，21 日从 Christchurch 分别返程。14 晚住宿、两段 Budget 租车、五项体验和 Rātā 晚餐已订。NZ635 和 UA731 已确认，另三段机票待核对。航班按各机场当地时间显示。',
+  routeNote: '2 月 7 日在 Auckland Airport 会合，21 日从 Christchurch 分别返程。两人共 14 晚住宿均已付清，两段 Budget 租车、八项定时体验、Soda Springs 双人登记和 Rātā 晚餐均已确认。NZ635 和 UA731 已确认，另三段机票待核对。航班按各机场当地时间显示。',
   roadTrip: {
     timeZone,
+    countryLocalName: { text: 'Aotearoa', language: 'mi' },
     chapters: [
       {
         startDate: '2027-02-07',
         title: '北岛 · North Island',
+        localName: { text: 'Te Ika-a-Māui', language: 'mi' },
         route: 'Auckland → Ōtorohanga → Waitomo → Tongariro → Taupō → Rotorua → Auckland',
         description: '先在洞穴里仰看萤火虫，再走上火山高原。到 Rotorua，热泉的蒸汽从彩色池面升起。',
       },
       {
         startDate: '2027-02-11',
         title: '南岛 · South Island',
+        localName: { text: 'Te Waipounamu', language: 'mi' },
         route: 'Queenstown → Glenorchy / Gibbston Valley → Te Anau / Milford Sound → Arrowtown → Wānaka → Aoraki / Mount Cook → Twizel → Lake Tekapo → Christchurch',
         description: '搭 NZ635 飞抵 Queenstown。沿湖翻山去峡湾，再从湖岸、空中和船上看 Tasman Glacier。',
       },
@@ -1051,6 +1088,13 @@ const trip = {
       destinationId: 'otorohanga',
       title: '在 Auckland 会合，开往 Ōtorohanga',
       description: '从 Auckland Airport 一路南下，穿过 Waikato 的牧场和缓坡，在 Ōtorohanga 留宿。下午若还有精神，就到 Ruakuri 的林间走一圈。',
+      languageNote: {
+        text: 'Kia ora',
+        language: 'mi',
+        meaning: '你好，也可以说谢谢',
+        context: '到 Auckland 的到达厅，见面时可以这样打招呼。取车后，向帮忙的柜台人员道谢，也能用同一句。',
+        sourceIds: ['auckland-reo'],
+      },
       type: 'arrival',
       ideas: [],
       overnightId: 'palm-court-motel',
@@ -1059,6 +1103,15 @@ const trip = {
       roadGuide: {
         driving: '约 2½–3 小时',
         daylight: { placeId: 'otorohanga', sunrise: '06:38', sunset: '20:27' },
+        photoWindows: [
+          {
+            title: '林间看银河',
+            time: '2 月 7 日 22:10–23:00',
+            location: photoLocations.ruakuri,
+            moon: '月面照亮约 0.5% · 20:42 月落',
+            note: '下午走步道时先看停车场夜间能否进入。往返各约 20 分钟。若两人都休息好了，在车旁找树冠间的空隙看头顶的银河。倒时差就早点睡。',
+          },
+        ],
         legs: [{ from: 'Auckland Airport', to: 'Palm Court Motel', distanceKm: 169, minutes: 135 }],
         notes: [
           '沿 Waikato Expressway 南下，给加油、休息和换手留出时间。由休息充足且已在租约登记的人先开车。',
@@ -1094,6 +1147,13 @@ const trip = {
       destinationId: 'tongariro',
       title: 'Black Labyrinth Tubing 与 National Park Village',
       description: '上午在 Ruakuri Cave 体验 Black Labyrinth Tubing，从水面看洞顶的萤火虫。结束后换衣休息，前往 National Park Village。',
+      languageNote: {
+        text: 'titiwai',
+        language: 'mi',
+        meaning: '新西兰萤火虫',
+        context: '这个名字说的是映在水里的光。浮圈漂进 Ruakuri Cave 的暗处时，等眼睛适应了，先往水面看，再抬头找洞顶的蓝光。',
+        sourceIds: ['titiwai'],
+      },
       type: 'excursion',
       ideas: [],
       overnightId: 'plateau-lodge',
@@ -1102,6 +1162,16 @@ const trip = {
       roadGuide: {
         driving: '约 2¼–2¾ 小时',
         daylight: { placeId: 'tongariro', sunrise: '06:37', sunset: '20:27' },
+        photoWindows: [
+          {
+            title: '从 Plateau Lodge 看大小麦哲伦云',
+            time: '2 月 8 日 22:10–23:15',
+            location: photoLocations.raurimu,
+            recommended: true,
+            moon: '月面照亮约 3% · 21:05 月落',
+            note: '先在 Plateau Lodge 外避开灯光，太亮再去 22 Raurimu Road 的观景台。22:30 面朝南，大麦哲伦云较高，小麦哲伦云在右下方。转向东南找南十字座。23:15 前结束。',
+          },
+        ],
         legs: [
           { from: 'Palm Court Motel', to: 'Black Water Rafting', distanceKm: 13, minutes: 15 },
           { from: 'Black Water Rafting', to: 'Plateau Lodge', distanceKm: 142, minutes: 115 },
@@ -1128,7 +1198,7 @@ const trip = {
         },
       ],
       sourceIds: ['black-labyrinth', 'doc-soda-springs'],
-      notes: ['查看翌日的 DOC 步道公告、山区天气和租车碎石路条款。备好保暖层、防水层、饮水、食物和防晒用品。'],
+      notes: ['离线保存明天两人的 DOC 登记邮件，再查步道公告、山区天气和租车碎石路条款。备好保暖层、防水层、饮水、食物和防晒用品。'],
       sightIds: ['ruakuri-cave'],
       schedule: [
         { id: 'leave-palm-court', quickLabel: '离开 Ōtorohanga', time: '08:20', title: '从 Palm Court Motel 出发', description: '08:00 起可退房。带齐换洗衣物，开往 Waitomo。' },
@@ -1142,6 +1212,13 @@ const trip = {
       destinationId: 'taupo',
       title: 'Soda Springs、Taranaki Falls 与 Huka Falls',
       description: '先走 Mangatepopo Valley 的折返步道，再到 Whakapapa 走 Taranaki Falls 环线。两段共约 12 公里，连同拍照和短休留 4–5 小时。',
+      languageNote: {
+        text: 'huka',
+        language: 'mi',
+        meaning: '泡沫，也有雪的意思',
+        context: '站在 Huka Falls 桥上，目光跟着蓝绿的急流往下走。水一冲出窄峡，整片白沫就铺开了，像雪一样。',
+        sourceIds: ['huka-name', 'wai-story'],
+      },
       type: 'hike',
       ideas: [],
       overnightId: 'great-lake-motel-taupo',
@@ -1151,6 +1228,15 @@ const trip = {
       roadGuide: {
         driving: '约 2½ 小时',
         daylight: { placeId: 'mangatepopo', sunrise: '06:37', sunset: '20:26' },
+        photoWindows: [
+          {
+            title: '湖边补看南天星空',
+            time: '2 月 9 日 22:05–23:00',
+            location: photoLocations.wharewaka,
+            moon: '月面照亮约 7% · 21:24 月落',
+            note: '若昨晚 Tongariro 云多，今晚可再找大小麦哲伦云和南十字座。停在 Stanley Street 停车场，远离水边。明早 07:35 出发。',
+          },
+        ],
         legs: [
           { from: 'Plateau Lodge', to: 'Mangatepopo Car Park', distanceKm: 20, minutes: 25 },
           { from: 'Mangatepopo Car Park', to: 'Whakapapa Village', distanceKm: 17, minutes: 25 },
@@ -1172,8 +1258,9 @@ const trip = {
         { meal: 'dinner', choices: [{ optionId: 'dixie-browns' }] },
       ],
       sourceIds: ['doc-soda-springs', 'doc-taranaki-falls', 'doc-silica-rapids', 'huka-falls'],
+      confirmedNotes: ['2 月 9 日两人的 Soda Springs Walk 已在 DOC 免费登记。如护林员询问，出示离线保存的确认邮件。'],
       notes: [
-        'DOC 建议提前免费预约 Soda Springs。预约不保留车位。Mangatepopo 先到先停，限停 4 小时，原路回车，无需接驳。',
+        'Mangatepopo 停车先到先得，登记不含车位。限停 4 小时，原路回车，无需接驳。',
         '车位已满或租车不准走碎石路时，换走 Silica Rapids。天气转差时减为一条，两条均不宜走时直接去 Taupō。',
       ],
       sightIds: ['mangatepopo-valley', 'taranaki-falls', 'huka-falls'],
@@ -1203,6 +1290,13 @@ const trip = {
       destinationId: 'rotorua',
       title: 'Wai-O-Tapu 与 Te Puia',
       description: '先看 Champagne Pool，再到 Te Puia 体验 Te Rā + Haka。下午回 Auckland Airport 还车，在机场附近过夜。',
+      languageNote: {
+        text: 'whakairo rākau',
+        language: 'mi',
+        meaning: '木雕',
+        context: '在 Te Puia 的工艺学校，留意学员怎样沿着木纹落刀。到了会堂，试着从柱子上认出刚才见过的纹样。',
+        sourceIds: ['te-puia-arts'],
+      },
       type: 'excursion',
       ideas: [],
       overnightId: 'bks-pioneer',
@@ -1233,13 +1327,20 @@ const trip = {
       sourceIds: ['wai-o-tapu', 'te-puia'],
       sightIds: ['wai-o-tapu', 'te-puia-pohutu'],
       notes: [
-        '上午落后就跳过 Lady Knox Geyser。订 Te Puia 前确认中午场的结束时间，必要时缩短参观，确保 14:00 上路。',
+        '若上午进度落后，就跳过 Lady Knox Geyser，先保住 11:45 的 Te Puia 报到时间。园内只收非现金付款。',
         'NZ635 起飞前 24 小时可在线值机。约好 BKs 两程接送，明早 08:00 前到国内航站楼。',
       ],
       schedule: [
         { id: 'wai-o-tapu', quickLabel: '前往 Wai-O-Tapu', time: '07:35 出发 · 08:30 目标', title: 'Wai-O-Tapu Thermal Wonderland', description: '从 Taupō 出发，抵达后刷卡购票。沿较短的环线先看 Champagne Pool。' },
         { id: 'lady-knox', quickLabel: 'Lady Knox Geyser', time: '09:45 前停好车 · 10:15 演示', title: 'Lady Knox Geyser', description: '从主园区另行开车到喷泉区，09:45 前须停好车。门票含演示，来不及就跳过，最迟 10:50 出发去 Te Puia。', optional: true },
-        { id: 'te-puia', quickLabel: 'Te Puia · 待订', time: '11:45 报到 · 12:00–14:00 目标', title: 'Te Puia Te Rā + Haka · 待订', description: '参观地热谷和 Māori 工艺，目标 13:30 看 Haka。先向园方确认能否在 14:00 前结束。' },
+        {
+          id: 'te-puia',
+          quickLabel: 'Te Puia · Te Rā + Haka',
+          time: '11:45 报到 · 12:00–14:00',
+          title: 'Te Puia · Te Rā + Haka',
+          description: '到 Rotorua 的 20 Hemo Road，在接待处出示确认函。跟随向导走进地热谷和工艺学校，观看 Haka，14:00 结束后直接返程。',
+          activityBooking: { paymentStatus: 'paid', cost: { currency: 'NZD', amount: 284 } },
+        },
         { id: 'return-akl', quickLabel: 'Budget 还车', time: '14:00 出发 · 18:00 前还车', title: '返回 Auckland Airport · Budget 还车', description: '离开 Te Puia 后直接返程。加满油后到 Transport Hub 交车，保留收据、车况照片和还车凭据。' },
         { id: 'bks-stay', time: '还车后', title: '入住 BKs Pioneer Motor Lodge', description: '按约定位置等候酒店接送，核实次日去 Auckland Airport 国内航站楼的班次。' },
       ],
@@ -1249,6 +1350,13 @@ const trip = {
       destinationId: 'queenstown',
       title: '飞抵 Queenstown，探访 Kiwi Park，再上 Bob’s Peak',
       description: '搭 NZ635 飞越两岛。下午在 Kiwi House 等眼睛适应黑暗，看 Kiwi 低头觅食。再搭 Skyline Gondola 升到湖面上方，沿弯道滑下山坡，傍晚回城到 Rātā 用餐。',
+      languageNote: {
+        text: 'Whakatipu Waimāori',
+        language: 'mi',
+        meaning: 'Lake Wakatipu',
+        context: '从 Bob’s Peak 看湖面弯进群山。当地 Māori 传说把湖水细微的涨落比作巨人的心跳。他头枕 Glenorchy，双膝在 Queenstown，脚一直伸到 Kingston。',
+        sourceIds: ['whakatipu', 'whakatipu-story'],
+      },
       type: 'transfer',
       ideas: [],
       overnightId: 'queenstown-top-10',
@@ -1257,6 +1365,15 @@ const trip = {
       roadGuide: {
         driving: '含市内接送约 1 小时',
         daylight: { placeId: 'queenstown', sunrise: '06:56', sunset: '21:02' },
+        photoWindows: [
+          {
+            title: '晚餐后看一眼南十字座',
+            time: '2 月 11 日 约 23:00',
+            location: photoLocations.top10,
+            moon: '月面照亮约 21% · 22:31 月落',
+            note: '打车回住处后，天空放晴就走到园内背光处抬头看看。留在园内，无需再开车。',
+          },
+        ],
         legs: [
           { from: 'Queenstown Airport', to: 'Queenstown TOP 10', distanceKm: 17, minutes: 20 },
           { from: 'Queenstown TOP 10', to: 'Kiwi Park', distanceKm: 6, minutes: 15, note: '预安排接送' },
@@ -1282,14 +1399,28 @@ const trip = {
         },
       ],
       sourceIds: ['kiwi-park', 'kiwi-show', 'kiwi-faq', 'skyline'],
-      notes: ['Kiwi Park 和 Skyline 尚待购票。航班延误先联系 Budget 和园区，再减少 Luge 次数，留足下山和步行去 Rātā 的时间。'],
+      notes: ['把 Kiwi Park 和 Skyline 的入场二维码存到手机或打印。若航班延误，先联系 Budget 和园区。Kiwi Park 如需取消，至少提前 48 小时致电申请退款或保留额度。'],
       sightIds: ['kiwi-park', 'skyline-queenstown'],
       schedule: [
         { id: 'fly-queenstown', quickLabel: 'NZ635 飞往 Queenstown', time: '08:00 到机场 · 09:35–11:30', title: 'Air New Zealand NZ635 · Auckland → Queenstown', description: '国内航站楼 09:05 截止值机和托运。每人手提 7 公斤、托运 23 公斤。落地后先在机场吃午餐。' },
         { id: 'south-car', quickLabel: 'Budget 取车', time: '13:00', title: 'Budget · Queenstown Airport 取车', description: '在航站楼领取 Mitsubishi Outlander 或同级自动挡车。两位司机一起到柜台登记，核对车况和还车油量。', activityBooking: { paymentStatus: 'paid', cost: { currency: 'NZD', amount: 4644 / cnyPerNzd } } },
         { id: 'queenstown-stay', time: '14:00 入住 · 14:10 搭车', title: 'Queenstown TOP 10 Holiday Park', description: '在 Arthurs Point 办理入住，把车留在住宿处，搭预先约好的车去 Kiwi Park。' },
-        { id: 'kiwi-park', quickLabel: 'Kiwi Park · 待订', time: '14:40 到达 · 15:00 目标', title: 'Kiwi Park · 待订', description: '争取参加 15:00 的 Kiwi Encounter，15:30–16:00 看 Conservation Show，两项均含在普通门票内。Kiwi House 内收起手机和相机。' },
-        { id: 'skyline', quickLabel: 'Skyline · 待订', time: '16:15 到站 · 17:00 首滑目标', title: 'Skyline Gondola + Luge · 待订', description: '步行到山脚站，搭缆车到 Bob’s Peak，每人计划最多 6 次 Luge。19:00 前排队下山，步行去餐厅。' },
+        {
+          id: 'kiwi-park',
+          quickLabel: 'Kiwi Encounter',
+          time: '14:45 前到 · 15:00 开始',
+          title: 'Kiwi Park · Kiwi Encounter',
+          description: '目标 14:40 到 51 Brecon Street，最迟 14:45 报到。Kiwi House 内请收起手机和相机。时间充裕可看 15:30 的 Conservation Show。',
+          activityBooking: { paymentStatus: 'paid', cost: { currency: 'NZD', amount: 141.32 } },
+        },
+        {
+          id: 'skyline',
+          quickLabel: 'Skyline · 5 次 Luge',
+          time: '16:45 扫码 · 17:30 场次',
+          title: 'Skyline Gondola + 5 次 Luge',
+          description: '在山脚站扫码搭乘 Gondola。每人 5 次 Luge，每次至少留 20 分钟。争取 19:00、最迟 19:10 排队下山。若排队较久，少滑一趟，留足步行去 Rātā 的时间。',
+          activityBooking: { paymentStatus: 'paid', cost: { currency: 'NZD', amount: 208 } },
+        },
         { id: 'rata', quickLabel: 'Rātā 晚餐', time: '19:45 到店目标 · 20:00–22:30', title: 'Rātā Restaurant · 双人晚餐已订', description: '43 Ballarat Street。留位 15 分钟。晚餐后打车回 TOP 10。' },
       ],
     },
@@ -1298,6 +1429,13 @@ const trip = {
       destinationId: 'glenorchy',
       title: 'Glenorchy 湖岸与 Gibbston Valley',
       description: '沿 Lake Wakatipu 北上，在 Glenorchy 的红色船棚旁转入湖边步道。午后回到 Queenstown，换乘酒庄巴士，穿过葡萄园走进 Gibbston Valley 的地下酒窖。',
+      languageNote: {
+        text: 'Kei hea te tūnga pahi?',
+        language: 'mi',
+        meaning: '公交车站在哪里？',
+        context: '下午在 Camp Street 找酒庄巴士时可以这样问。把句尾换成要找的地方，就能用同样的句式问路。',
+        sourceIds: ['auckland-reo'],
+      },
       type: 'excursion',
       ideas: [],
       overnightId: 'queenstown-top-10',
@@ -1306,6 +1444,15 @@ const trip = {
       roadGuide: {
         driving: '自驾及进城约 2½ 小时',
         daylight: { placeId: 'glenorchy', sunrise: '06:59', sunset: '21:02' },
+        photoWindows: [
+          {
+            title: '借两颗亮星找南十字座',
+            time: '2 月 12 日 约 23:00',
+            location: photoLocations.top10,
+            moon: '月面照亮约 30% · 22:52 月落',
+            note: '品酒后搭车回住处，今晚不开车。等月亮落下，在园内找一对相邻的亮星（Pointers）。沿着两星的连线望过去，找找南十字座。',
+          },
+        ],
         legs: [
           { from: 'Queenstown TOP 10', to: 'Bennett’s Bluff', distanceKm: 30, minutes: 30 },
           { from: 'Bennett’s Bluff', to: 'Glenorchy Wharf', distanceKm: 23, minutes: 20 },
@@ -1351,6 +1498,13 @@ const trip = {
       destinationId: 'te-anau',
       title: '前往 Te Anau，在湖畔休息',
       description: '沿 Lake Wakatipu 向南，再开到 Te Anau。下午根据体力沿 Lake Te Anau 散步。',
+      languageNote: {
+        text: 'Mahutoka',
+        language: 'mi',
+        meaning: '南十字座',
+        context: '在南岛的 Kāi Tahu 语境里，可以听到这个名字。若今晚在 Te Anau 湖边抬头看见斜斜的十字，记一下它相对山脊的位置，明晚再来找。',
+        sourceIds: ['maori-sky'],
+      },
       type: 'transfer',
       ideas: [],
       overnightId: 'red-tussock',
@@ -1359,6 +1513,15 @@ const trip = {
       roadGuide: {
         driving: '约 2½ 小时',
         daylight: { placeId: 'te-anau', sunrise: '07:02', sunset: '21:04' },
+        photoWindows: [
+          {
+            title: '湖畔短看星空',
+            time: '2 月 13 日 23:25 至 14 日 00:15',
+            location: photoLocations.teAnau,
+            moon: '月面照亮约 40% · 13 日 23:21 月落',
+            note: '若还醒着，可从 Red Tussock 步行到游客中心对面的公共湖岸。明早 07:00 开往 Milford Sound，优先休息，长时间观星留到下一晚。',
+          },
+        ],
         legs: [
           { from: 'Queenstown TOP 10', to: 'Devil’s Staircase', distanceKm: 43, minutes: 40 },
           { from: 'Devil’s Staircase', to: 'Red Tussock Motel', distanceKm: 137, minutes: 110 },
@@ -1406,6 +1569,13 @@ const trip = {
       destinationId: 'milford-sound',
       title: 'Milford Road 与 Milford Signature Cruise',
       description: '从 Te Anau 往返 Milford Sound。上午走 Milford Road 的几个观景点，下午乘船看峡湾和 Stirling Falls。',
+      languageNote: {
+        text: 'Piopiotahi',
+        language: 'mi',
+        meaning: 'Milford Sound',
+        context: '在 Kāi Tahu 的故事里，Tū Te Rakiwhānoa 用名叫 Te Hamo 的石锛，一路向北凿出峡湾。最后凿成的 Piopiotahi，是他最得意的作品。',
+        sourceIds: ['piopiotahi'],
+      },
       type: 'excursion',
       ideas: [],
       overnightId: 'red-tussock',
@@ -1414,6 +1584,16 @@ const trip = {
       roadGuide: {
         driving: '往返约 5 小时',
         daylight: { placeId: 'milford', sunrise: '07:04', sunset: '21:00' },
+        photoWindows: [
+          {
+            title: 'Te Anau 湖畔的南十字座与船底座星云',
+            time: '2 月 15 日 00:00–01:00',
+            location: photoLocations.teAnau,
+            recommended: true,
+            moon: '月面照亮约 51% · 14 日 23:55 月落',
+            note: '这是 14 日从 Milford Sound 回来后的午夜。若精力充足，从住宿步行到 1 Lakefront Drive 对面的湖岸，背向路灯。找南十字座，再用双筒望远镜扫过船底座附近的星野。',
+          },
+        ],
         legs: [
           { from: 'Red Tussock Motel', to: 'Milford Sound', distanceKm: 121, minutes: 150 },
           { from: 'Milford Sound', to: 'Red Tussock Motel', distanceKm: 121, minutes: 150 },
@@ -1435,7 +1615,7 @@ const trip = {
       ],
       sourceIds: ['doc-lake-gunn', 'milford-cruise', 'milford-road'],
       sightIds: ['eglinton-valley', 'mirror-lakes', 'milford-sound'],
-      notes: ['早上重查 SH94 路况和天气，给 Homer Tunnel 排队留时间。若进度落后，优先取消 Lake Gunn Nature Walk，确保游船报到。'],
+      notes: ['RealNZ 如需取消并申请退款，至少提前 24 小时通知。早上重查 SH94 路况和天气，给 Homer Tunnel 排队留时间。若进度落后，优先取消 Lake Gunn Nature Walk，确保游船报到。'],
       schedule: [
         { id: 'eglinton-valley', quickLabel: '驶入 Milford Road', time: '07:00 自 Te Anau 出发', title: 'Eglinton Valley Lookout', description: '在有指示牌的观景点停靠，拍摄开阔的谷地。' },
         { id: 'mirror-lakes', time: '途中', title: 'Mirror Lakes', description: '无风时停留看 Earl Mountains 的倒影。' },
@@ -1450,6 +1630,13 @@ const trip = {
       destinationId: 'wanaka',
       title: 'Arrowtown、Crown Range 与 Wānaka',
       description: '离开 Te Anau，经 Arrowtown 和 Crown Range 前往 Wānaka。若 Crown Range 封闭或租约不允许，改走较远的 Cromwell 路线。',
+      languageNote: {
+        text: 'Haehaenui',
+        language: 'mi',
+        meaning: 'Arrow River',
+        context: '在 Arrowtown，沿 Buckingham Street 拐到河边。这个名字有“大抓痕”的意思，说的是 weka 鸟在地上刨食留下的印子。',
+        sourceIds: ['arrowtown-history'],
+      },
       type: 'transfer',
       ideas: [],
       overnightId: 'wanahaka',
@@ -1458,6 +1645,15 @@ const trip = {
       roadGuide: {
         driving: '约 3½–4 小时',
         daylight: { placeId: 'wanaka-tree', sunrise: '07:01', sunset: '20:54' },
+        photoWindows: [
+          {
+            title: '月落后的短暂暗夜',
+            time: '2 月 16 日 00:40–01:05',
+            location: photoLocations.glendhu,
+            moon: '月面照亮约 62% · 16 日 00:37 月落',
+            note: '只在白天已看过停车位置、且两人都不累时考虑。早上 08:00 要走 Rocky Mountain，想拍银河优先留到下一晚。',
+          },
+        ],
         legs: [
           { from: 'Red Tussock Motel', to: 'Arrowtown', distanceKm: 178, minutes: 145 },
           { from: 'Arrowtown', to: 'Crown Range Summit', distanceKm: 16, minutes: 30 },
@@ -1491,6 +1687,13 @@ const trip = {
       destinationId: 'wanaka',
       title: 'Rocky Mountain Loop 与 Roys Bay Kayaking',
       description: '上午从 Diamond Lake 登高看 Lake Wānaka，下午视风和湖况安排一小时 Kayaking。',
+      languageNote: {
+        text: 'Take Kārara',
+        language: 'mi',
+        meaning: 'Lake Wānaka 南端的旧聚落',
+        context: '从 Roys Bay 看向身后的街区。湖边曾有一处叫 Take Kārara 的聚落，旧址如今已是 Wānaka 镇的一部分。',
+        sourceIds: ['wanaka-settlement', 'southern-names'],
+      },
       type: 'hike',
       ideas: [],
       overnightId: 'wanahaka',
@@ -1500,6 +1703,16 @@ const trip = {
       roadGuide: {
         driving: '约 45 分钟',
         daylight: { placeId: 'wanaka', sunrise: '07:02', sunset: '20:52' },
+        photoWindows: [
+          {
+            title: 'Glendhu Bay 黎明前的银河核心',
+            time: '2 月 17 日 04:15–05:05',
+            location: photoLocations.glendhu,
+            recommended: true,
+            moon: '月面照亮约 73% · 17 日 01:37 月落',
+            note: '16 日白天先看好停车位和东侧山脊。往返各约 15 分钟。镜头朝正东略偏南，04:20 至 05:00 银心仰角约从 26° 升至 33°。05:13 左右天光渐起。回住处补觉，再开车去 Aoraki。',
+          },
+        ],
         legs: [
           { from: 'Wānaka', to: 'Diamond Lake Car Park', distanceKm: 19, minutes: 20 },
           { from: 'Diamond Lake Car Park', to: 'Glendhu Bay', distanceKm: 7, minutes: 10 },
@@ -1540,6 +1753,13 @@ const trip = {
       destinationId: 'aoraki',
       title: 'Lindis Pass、Lake Pukaki 与 Tasman Glacier View Track',
       description: '从 Wānaka 翻过 Lindis Pass，金黄的草坡一路铺进 Mackenzie Basin，转眼就是 Lake Pukaki 的一片冰蓝。隔湖望向 Aoraki / Mount Cook，傍晚再走 Tasman Valley 短步道，从岸上看冰川退去后留下的湖。',
+      languageNote: {
+        text: 'Te Manahuna',
+        language: 'mi',
+        meaning: 'Mackenzie Basin',
+        context: '翻过 Lindis Pass，看着山坡渐渐让出一大片盆地。Kāi Tahu 人过去循着 Waitaki 河谷和这道山口，往来于盆地与 Central Otago，按季节采集食物。',
+        sourceIds: ['waitaki-names'],
+      },
       type: 'transfer',
       ideas: [],
       overnightId: 'aoraki-alpine-lodge',
@@ -1548,6 +1768,22 @@ const trip = {
       roadGuide: {
         driving: '约 3–3½ 小时',
         daylight: { placeId: 'pukaki', sunrise: '07:00', sunset: '20:46' },
+        photoWindows: [
+          {
+            title: '夕照下的 Aoraki',
+            time: '2 月 17 日 20:10–21:00',
+            location: photoLocations.lodge,
+            recommended: true,
+            note: '20:10 前从 Tasman Valley 回到露台。山谷暗下去时，用 70–200mm f/2.8 留住山尖的最后一抹阳光。若清晨拍过银河，今晚可以就此收工。',
+          },
+          {
+            title: '月光下的山峰',
+            time: '2 月 17 日 22:35–22:50',
+            location: photoLocations.lodge,
+            moon: '月面照亮约 83% · 18 日 02:49 月落',
+            note: '在住宿处拍月光照亮的山峰。月光会掩去暗星，拍完就休息，无需熬到月落。明早 07:55 前出发。',
+          },
+        ],
         legs: [
           { from: 'Wānaka', to: 'Lindis Pass', distanceKm: 80, minutes: 65 },
           { from: 'Lindis Pass', to: 'Lake Pukaki Visitor Centre', distanceKm: 73, minutes: 60 },
@@ -1569,11 +1805,11 @@ const trip = {
       ],
       sourceIds: ['doc-tasman'],
       sightIds: ['lindis-pass', 'lake-pukaki', 'tasman-glacier-view'],
-      notes: ['今晚完成两份 Heli-hike 风险确认书，备好证件和防寒衣物。'],
+      notes: ['确认两人的 Heli-hike 风险同意书均已提交，备好证件和防寒衣物。入住时询问清晨能否使用休息室和露台。'],
       schedule: [
         { id: 'lindis-pass', quickLabel: '翻越 Lindis Pass', time: '上午', title: 'Lindis Pass Lookout', description: '在指定停车区看山坡草丛和地形。' },
         { id: 'lake-pukaki', time: '下午', title: 'Lake Pukaki', description: '从湖边远眺 Aoraki / Mount Cook。Mount Cook Road 沿途拍照在指定停车处停靠。' },
-        { id: 'aoraki-stay', quickLabel: 'Alpine Lodge 入住', time: '15:00 起 · 17:00 前抵达目标', title: '入住 Aoraki Mt Cook Alpine Lodge', description: '在 18:00 前台关门前约好次日早上提前还钥匙的方式。' },
+        { id: 'aoraki-stay', quickLabel: 'Alpine Lodge 入住', time: '15:00 起 · 17:00 前抵达目标', title: '入住 Aoraki Mt Cook Alpine Lodge', description: '趁前台 18:00 关门前，约好次日清晨还钥匙的方式。' },
         { id: 'tasman-walks', quickLabel: 'Tasman Valley 短步道', time: '傍晚', title: 'Tasman Glacier View Track 与 Tasman Lake 步道', description: '从 Tasman Glacier 停车场出发，看阶梯尽头的观景点，再走较低处的湖边步道。合计约 3 公里，预留 60–90 分钟。若到得太晚，可视次日时间调整。' },
       ],
     },
@@ -1582,6 +1818,13 @@ const trip = {
       destinationId: 'aoraki',
       title: 'Tasman Glacier Heli-hike',
       description: '上午从 Mount Cook Airport 搭直升机飞向 Tasman Glacier。昨天从岸上只能望见冰川末端，今天从空中看它怎样穿过群山，再跟着向导穿上冰爪，听脚下的冰一声声脆响。活动结束后转住 Twizel。',
+      languageNote: {
+        text: 'Haupapa',
+        language: 'mi',
+        meaning: 'Tasman Glacier',
+        context: '从飞机上看，昨天隔湖远望的冰川铺到了脚下。记住这个名字，明天再乘船去看冰川末端与湖水相接的地方。',
+        sourceIds: ['haupapa'],
+      },
       type: 'excursion',
       ideas: [],
       overnightId: 'quiet-on-jollie',
@@ -1590,12 +1833,34 @@ const trip = {
       roadGuide: {
         driving: '预留 1½ 小时',
         daylight: { placeId: 'mt-cook-airport', sunrise: '07:02', sunset: '20:44' },
+        photoWindows: [
+          {
+            title: 'Alpine Lodge 露台上的第一缕晨光',
+            time: '2 月 18 日 06:30–07:20',
+            location: photoLocations.lodge,
+            recommended: true,
+            note: '在休息室或露台用 70–200mm 拍峰顶泛粉的瞬间，再换 14mm 收进整片山谷。07:20 收好器材，确认天气、归还钥匙，07:55 前离开。',
+          },
+          {
+            title: '备选夕照 · 湖面与雪峰',
+            time: '2 月 18 日 20:10–21:00',
+            location: photoLocations.peters,
+            note: '在 Twizel 取好钥匙，若山顶无云且体力允许，19:45 出发，单程约 20 分钟。从停车区用 70mm 先拍湖与山，再逐渐拉近。选了这场就跳过今晚的月光拍摄。',
+          },
+          {
+            title: '月光下的 Lake Pukaki',
+            time: '2 月 18 日 22:35–22:55',
+            location: photoLocations.pukaki,
+            moon: '月面照亮约 91% · 19 日 04:08 月落',
+            note: '若保留明早 06:20 的出发时间，今晚就休息。仅在明早改为晚出发且今晚没去拍夕照时，再考虑到 5098 Tekapo–Twizel Road 的观景区。',
+          },
+        ],
         legs: [
           { from: 'Aoraki Mt Cook Alpine Lodge', to: 'Mount Cook Airport', distanceKm: 6, minutes: 10 },
           { from: 'Mount Cook Airport', to: 'Twizel', distanceKm: 61, minutes: 50 },
         ],
         notes: [
-          '08:00 前离开住宿，按报到指引在 Mount Cook Airport 找到活动柜台。若停飞，先联系运营方再决定是否转去 White Horse Hill。',
+          '07:55 前离开住宿，按报到指引在 Mount Cook Airport 找到活动柜台。若停飞，先联系运营方再决定是否转去 White Horse Hill。',
           '活动后沿 SH80 南下，在指定停车区看 Lake Pukaki，过夜前在 Twizel 核对油量。',
         ],
         sourceIds: ['tasman-heli-hike', 'doc-hooker-valley'],
@@ -1616,13 +1881,13 @@ const trip = {
       ],
       sightIds: ['tasman-glacier-aerial'],
       schedule: [
-        { id: 'leave-lodge', quickLabel: '退房去机场', time: '08:00 前出发', title: '离开 Mount Cook Village', description: '早上先致电 Mt Cook Glacier Guiding 确认天气，按约定还钥匙，开往 Mount Cook Airport 免费停车区。' },
+        { id: 'leave-lodge', quickLabel: '退房去机场', time: '07:55 前出发', title: '离开 Mount Cook Village', description: '早上先致电 Mt Cook Glacier Guiding 确认天气，按约定还钥匙，开往 Mount Cook Airport 免费停车区。' },
         {
           id: 'heli-hike',
           quickLabel: 'Heli-hike',
           time: '08:25 报到 · 08:45–11:45',
           title: 'Tasman Glacier Heli-hike',
-          description: '到 Mount Cook Airport 的 Mt Cook Glacier Guiding 柜台报到。起飞前约 10 分钟按天气作最终决定。跟随向导穿冰爪，在冰川上活动最多约 2 小时。',
+          description: '到 Mount Cook Airport 的 Mt Cook Glacier Guiding 柜台报到，核实旅客姓名更正。起飞前约 10 分钟按天气作最终决定。跟随向导穿冰爪，在冰川上活动最多约 2 小时。',
           activityBooking: { paymentStatus: 'paid', cost: { currency: 'NZD', amount: 1990 } },
         },
         { id: 'twizel-stay', quickLabel: 'Twizel 入住', time: '15:00–19:00', title: '入住 Quiet on Jollie', description: '提前与房东约好取钥匙时间。从 Mount Cook Village 前往 Twizel，含看 Lake Pukaki 的短停预留约 1 小时。' },
@@ -1648,6 +1913,13 @@ const trip = {
       destinationId: 'aoraki',
       title: 'Hooker Valley Track 与 Glacier Explorers',
       description: '上午沿 Hooker Valley Track 走进雪山之间，下午从 The Hermitage 搭活动巴士，再步行到 Tasman Lake 登船。两天前俯瞰的湖面，此刻就在船舷边，抬头还能找一找当时站过的山脊。从 Twizel 往返 Mount Cook Village。',
+      languageNote: {
+        text: 'Aoraki',
+        language: 'mi',
+        meaning: 'Mount Cook',
+        context: '对 Kāti Huirapa 来说，Aoraki 是祖先。沿 Hooker Valley 往山里走时，抬头看看山峰，也请沿开放的步道行走，把随身物品和垃圾都带回去。',
+        sourceIds: ['respect-aoraki'],
+      },
       type: 'hike',
       ideas: [],
       overnightId: 'quiet-on-jollie',
@@ -1656,6 +1928,27 @@ const trip = {
       roadGuide: {
         driving: '约 2 小时',
         daylight: { placeId: 'white-horse', sunrise: '07:04', sunset: '20:42' },
+        photoWindows: [
+          {
+            title: '顺路拍晨光 · 需缩短徒步',
+            time: '2 月 19 日 06:30–07:15',
+            location: photoLocations.peters,
+            note: '06:20 从 Twizel 出发，约 06:40 到。用 70–200mm 在停车区拍摄。若留到 07:15，约 08:00 才能起步，须缩短 Hooker Valley 徒步。若今天补飞则跳过，保留 14:15 游船报到。',
+          },
+          {
+            title: '备选夕照 · 峰顶余晖',
+            time: '2 月 19 日 20:10–21:00',
+            location: photoLocations.peters,
+            note: '游船后若体力充足，19:45 从 Twizel 出发。用 150–200mm 把亮着的山尖与暗下来的山脊放在一起。若准备明早拍日出，回来先收行李，略过深夜那一场。',
+          },
+          {
+            title: '近满月的湖面与雪峰',
+            time: '2 月 19 日 22:35–23:10',
+            location: photoLocations.pukaki,
+            moon: '月面照亮约 96% · 20 日 05:32 月落',
+            note: '在 5098 Tekapo–Twizel Road 的指定停车区拍湖面和雪山。月光很亮，暗星难辨。能见度差时就留在住处，别在公路上取景。',
+          },
+        ],
         legs: [
           { from: 'Twizel', to: 'White Horse Hill Car Park', distanceKm: 66, minutes: 55 },
           { from: 'White Horse Hill Car Park', to: 'The Hermitage', distanceKm: 4, minutes: 10 },
@@ -1712,6 +2005,13 @@ const trip = {
       destinationId: 'christchurch',
       title: 'Lake Tekapo、Mount John 与 Christchurch',
       description: '离开 Twizel，经 Lake Tekapo 前往 Christchurch。视天气上 Mount John，城市散步随抵达时间调整。',
+      languageNote: {
+        text: 'Takapō',
+        language: 'mi',
+        meaning: 'Lake Tekapo',
+        context: '从 Church of the Good Shepherd 湖畔望向 Mount John。还记得在 Te Anau 找过的南十字座吗？湖边 Dark Sky Project 的标志里也藏着它，星点间的连线借用了 Māori 会堂里 tukutuku 编织壁板的针脚。',
+        sourceIds: ['maori-sky', 'waitaki-names'],
+      },
       type: 'transfer',
       ideas: [],
       overnightId: 'apollo-motel',
@@ -1720,6 +2020,15 @@ const trip = {
       roadGuide: {
         driving: '经 Mount John 约 4½–5 小时',
         daylight: { placeId: 'tekapo', sunrise: '07:03', sunset: '20:40' },
+        photoWindows: [
+          {
+            title: '从 Peter’s Lookout 拍 Aoraki 晨光',
+            time: '2 月 20 日 06:30–07:25',
+            location: photoLocations.peters,
+            recommended: true,
+            note: '06:10 从 Twizel 出发。先用约 150mm 拍粉色峰顶，再换 14mm 把湖岸、湖水和天空一起纳入画面。07:25 收工，约 07:45 回住处，照常 08:30 出发去 Lake Tekapo。',
+          },
+        ],
         legs: [
           { from: 'Twizel', to: 'Church of the Good Shepherd', distanceKm: 59, minutes: 50 },
           { from: 'Church of the Good Shepherd', to: 'Mount John', distanceKm: 11, minutes: 30 },
@@ -1757,6 +2066,13 @@ const trip = {
       destinationId: 'christchurch',
       title: 'Christchurch 还车与返程',
       description: '从 Apollo Motel 一起出发，加油后提前归还南岛租车。在 Christchurch Airport 分头值机，一人直飞 San Francisco，另一人计划经 Brisbane 转机至 Shanghai Pudong。',
+      languageNote: {
+        text: 'Ka kite anō',
+        language: 'mi',
+        meaning: '下次见',
+        context: '在 Christchurch Airport 分头去值机前，可以用这句轻松的告别语和旅伴道别。',
+        sourceIds: ['reo-phrases'],
+      },
       type: 'departure',
       ideas: [],
       map: dailyMaps['2027-02-21'],
@@ -1967,10 +2283,10 @@ const trip = {
       location: 'National Park Village',
       status: 'booked',
       checkIns: [
-        { checkIn: '2027-02-08', checkOut: '2027-02-09', cost: { currency: 'NZD', amount: 175.1, notes: ['刷卡可能另有手续费。'], paymentStatus: 'unknown' } },
+        { checkIn: '2027-02-08', checkOut: '2027-02-09', cost: { currency: 'NZD', amount: 175.1, notes: ['刷卡可能另有手续费。'], paymentStatus: 'paid' } },
       ],
       notes: [
-        '14:00–18:00 入住，提前告知到达时间。常规退房从 08:00 开始，入住时约好提前交钥匙，次日 07:45 要到步道起点。',
+        '14:00–18:00 入住，提前告知到达时间。常规退房从 08:00 开始，入住时约好提前交钥匙，次日 07:45 要到步道起点。如需免费取消，请在 2 月 5 日之前办理。',
         'Garden View Studio，带独立浴室，可用共用厨房。住宿处可停车。',
       ],
     },
@@ -2010,10 +2326,10 @@ const trip = {
       location: 'Te Anau',
       status: 'booked',
       checkIns: [
-        { checkIn: '2027-02-13', checkOut: '2027-02-15', cost: { currency: 'NZD', amount: 794.45, paymentStatus: 'unknown' } },
+        { checkIn: '2027-02-13', checkOut: '2027-02-15', cost: { currency: 'NZD', amount: 794.45, paymentStatus: 'paid' } },
       ],
       notes: [
-        '14:00–22:30 入住，提前告知预计到达时间。2 月 14 日 07:00 前往 Milford Sound，15 日 07:00–10:00 退房。',
+        '14:00–22:30 入住，提前告知预计到达时间。2 月 14 日 07:00 前往 Milford Sound，15 日 07:00–10:00 退房。免费取消至 2 月 5 日 23:59。',
         'Garden View Apartment，带厨房和独立浴室。住宿处可停车，出门可沿湖步行。',
       ],
     },
@@ -2023,7 +2339,7 @@ const trip = {
       location: 'Wānaka',
       status: 'booked',
       checkIns: [
-        { checkIn: '2027-02-15', checkOut: '2027-02-17', cost: { currency: 'NZD', amount: 418, paymentStatus: 'unknown' } },
+        { checkIn: '2027-02-15', checkOut: '2027-02-17', cost: { currency: 'NZD', amount: 418, paymentStatus: 'paid' } },
       ],
       notes: ['15:00–22:00 入住，05:00–10:00 退房。提前告知房东预计抵达时间，房费不可退。', 'King Studio，带独立浴室。附近有免费路边停车位，车位不保留。'],
     },
@@ -2045,7 +2361,7 @@ const trip = {
       checkIns: [
         { checkIn: '2027-02-18', checkOut: '2027-02-20', cost: { currency: 'NZD', amount: 1088, paymentStatus: 'paid' } },
       ],
-      notes: ['提前与房东约好在 15:00–19:00 取钥匙。2 月 19 日 06:20 出发回国家公园，20 日 08:00–10:00 退房。', '独立房屋，带厨房和私人停车位。'],
+      notes: ['提前与房东约好在 15:00–19:00 取钥匙。2 月 19 日 06:20 出发回国家公园，20 日 08:00–10:00 退房。', '独立房屋，带厨房和私人停车位。免费取消至 2 月 16 日 23:59。'],
     },
     {
       id: 'apollo-motel',
@@ -2062,12 +2378,12 @@ const trip = {
     {
       id: 'confirm-entry-insurance',
       kind: 'check',
-      title: '核对入境、转机和旅行保险',
-      detail: '分别核对护照、New Zealand 入境许可和 Brisbane 转机要求。确认保险涵盖 Black Labyrinth Tubing 和 Tasman Glacier Heli-hike。',
+      title: '安排旅行保险并核对保障范围',
+      detail: '出发前备好保险凭证和救援联系方式。核对医疗转运及 Black Labyrinth Tubing、Tasman Glacier Heli-hike 的承保范围。',
       timing: { kind: 'asap' },
       priority: 'high',
-      priorityReason: '入境及过境要求因人而异，参加洞穴和冰川活动前还要核对承保范围。',
-      sourceIds: ['entry-requirements', 'black-labyrinth', 'tasman-heli-hike'],
+      priorityReason: '洞穴漂流和冰川徒步已订，需要逐项确认户外活动保障。',
+      sourceIds: ['black-labyrinth', 'tasman-heli-hike'],
     },
     {
       id: 'confirm-flight-details',
@@ -2083,34 +2399,18 @@ const trip = {
       id: 'confirm-rental-terms',
       kind: 'check',
       title: '核对两份 Budget 租约和第二驾驶人保障',
-      detail: '确认押金、自付额、保险和允许通行的道路，向 Budget 核实南岛租车凭证上的 CNY 516 差额后再决定是否补款。两次取车都要在柜台登记第二驾驶人。',
+      detail: '分别核对押金、自付额、保险和允许通行的道路。两次取车都要在柜台登记第二驾驶人。',
       timing: { kind: 'asap' },
       priority: 'high',
       priorityReason: 'Mangatepopo 的碎石路与 Crown Range 能否通行会影响当天路线。',
       sourceIds: ['road-conditions', 'doc-soda-springs'],
     },
     {
-      id: 'check-previous-motel',
-      kind: 'check',
-      title: '核实原 Glow Worm Motel 订单的取消状态',
-      detail: '2 月 7 日改住 Palm Court Motel。核对原订单的取消回执，若仍有效，在新西兰当地时间 2 月 3 日 23:59 前办理免费取消。',
-      timing: { kind: 'deadline', date: '2027-02-03' },
-      priority: 'high',
-      priorityReason: '原订单的免费取消期限早于 Palm Court Motel，逾期可能重复扣费。',
-    },
-    {
-      id: 'reserve-soda-springs',
-      title: '办理 Soda Springs Walk 免费预约',
-      detail: 'DOC 建议提前预约。Mangatepopo 停车先到先得，限 4 小时。出发前核对碎石路通行许可和天气，无法进入时改走 Silica Rapids Walk。',
+      id: 'save-activity-tickets',
+      title: '离线保存 DOC 登记邮件和活动入场凭证',
+      detail: '保存 Soda Springs 双人确认邮件、Te Puia 确认函。另存或打印 Kiwi Park 和 Skyline 的入场二维码，确保离线时也能扫码。',
       timing: { kind: 'trip-date', date: '2027-02-09' },
-      sourceIds: ['doc-soda-springs', 'doc-silica-rapids'],
-    },
-    {
-      id: 'reserve-te-puia',
-      title: '预订 Te Puia 的 Te Rā + Haka',
-      detail: '目标 11:45 报到、12:00 开始。付款前确认场次含 13:30 的 Haka，能在 14:00 前结束，以便 18:00 前回到 AKL 还车。',
-      timing: { kind: 'trip-date', date: '2027-02-10' },
-      sourceIds: ['te-puia'],
+      sourceIds: ['doc-soda-springs', 'te-puia', 'kiwi-park', 'skyline'],
     },
     {
       id: 'confirm-auckland-shuttles',
@@ -2125,20 +2425,6 @@ const trip = {
       detail: '预订接驳或出租车，11 日 14:10 去 Kiwi Park，Rātā 晚餐后搭出租车回住处。12 日 14:00 前往 Camp Street，品酒回城后再搭车回 TOP 10。',
       timing: { kind: 'trip-date', date: '2027-02-11' },
       sourceIds: ['gibbston-shuttle', 'kiwi-park'],
-    },
-    {
-      id: 'reserve-kiwi-park',
-      title: '预订 Kiwi Park 标准门票',
-      detail: '目标 14:40 入园，先看 15:00 Kiwi Encounter，再看 15:30–16:00 Conservation Show。核对两场活动时间及航班延误时的改期办法。',
-      timing: { kind: 'trip-date', date: '2027-02-11' },
-      sourceIds: ['kiwi-park'],
-    },
-    {
-      id: 'reserve-skyline',
-      title: '预订 Skyline Gondola + 六次 Luge',
-      detail: '约 16:15 到 Gondola，目标 17:00 开始 Luge。核对时段和末班时间，19:00 前排队下山，赶往 20:00 的 Rātā 晚餐。',
-      timing: { kind: 'trip-date', date: '2027-02-11' },
-      sourceIds: ['skyline'],
     },
     {
       id: 'confirm-gibbston-return',
@@ -2158,8 +2444,8 @@ const trip = {
     {
       id: 'confirm-heli-hike-details',
       kind: 'check',
-      title: '核对 Heli-hike 资料更正和付款记录',
-      detail: '请 Mt Cook Glacier Guiding 确认旅客资料已更正、付款已入账。原订时段 08:45–11:45，若需改签，先确认新场次的返场时间。',
+      title: '在 Heli-hike 柜台核实旅客资料更正',
+      detail: '2 月 18 日 08:25 报到时请 Mt Cook Glacier Guiding 核对旅客姓名。如需改签，先确认新场次的返场时间。',
       timing: { kind: 'trip-date', date: '2027-02-18' },
       priority: 'high',
       priorityReason: '若因天气改到 19 日上午，需要赶上 14:15 的 Glacier Explorers 报到。',
@@ -2168,7 +2454,7 @@ const trip = {
     {
       id: 'prepare-heli-waivers',
       title: '完成两份 Tasman Glacier Heli-hike 风险同意书',
-      detail: '两位参加者各按运营方要求填写一份 Waiver，出发前确认均已提交。',
+      detail: '抵达 New Zealand 后，两人各自填写邮件里的 Waiver，在 2 月 18 日 08:25 报到前提交。',
       timing: { kind: 'trip-date', date: '2027-02-18' },
       sourceIds: ['tasman-heli-hike'],
     },
@@ -2182,8 +2468,8 @@ const trip = {
     {
       id: 'confirm-stay-boat-charges',
       kind: 'check',
-      title: '核对三笔住宿和 Glacier Explorers 的付款记录',
-      detail: '逐笔核对 Plateau Lodge、Red Tussock Motel、WanaHaka 的扣款，以及 Glacier Explorers 双人船票 NZ$438 的付款凭证。',
+      title: '核对 Glacier Explorers 的付款记录',
+      detail: '双人船票已订，订单金额 NZ$438。核对扣款或付款凭证。',
       sourceIds: ['glacier-explorers'],
     },
     {
@@ -2196,6 +2482,24 @@ const trip = {
   fieldGuide: {
     title: '自驾、航班与户外准备',
     sections: [
+      {
+        title: '路上听到的 te reo Māori',
+        points: [
+          '在 Auckland，路牌或广播里的 Tāmaki Makaurau 指的就是这座城市。看地图时留意同一地点的两种名字。',
+          '读 Ōtorohanga、Taupō、Wānaka 时，把带横线的元音拉长一点。试着读一遍 ā、ē、ī、ō、ū。',
+          '想问洗手间在哪儿，可以说“Kei hea te wharepaku?”。到了 Queenstown，找车站也用得上这个问法。',
+        ],
+        sourceIds: ['auckland-reo', 'reo-phrases', 'island-north', 'island-south'],
+      },
+      {
+        title: '观星和拍山景的准备',
+        points: [
+          '观星和摄影时刻按 New Zealand 夏令时（NZDT）估算。过午夜的活动列在前一晚的行程里，设闹钟时看清实际日期。山脊和树木可能提前挡住月亮或星星。',
+          '提前一两天看云量和风，临出门再查一次。白天先核实夜间通行和停车位置，远离车道和水边。疲劳就跳过，饮酒后不开车。',
+          'Aoraki 的六个晨昏时段按云况和体力择一或几次。查看 The Hermitage 山顶画面时核实时间戳。用雪面测光，保住亮部的纹理。',
+        ],
+        sourceIds: ['tongariro-dark-sky', 'mackenzie-dark-sky', 'aoraki-webcam', 'lodge-deck'],
+      },
       {
         title: '航班与机场接驳',
         points: [
@@ -2211,7 +2515,7 @@ const trip = {
         points: [
           '两次取车都带上打印的租车凭证、护照、两人的驾照和所需译件、主驾驶人名下的信用卡。先在柜台登记第二驾驶人，核实双方保险、押金及自付额，再轮流开车。',
           '北岛在 AKL Transport Hub 取还车。南岛 2 月 11 日 13:00 在 ZQN 取车，21 日 13:00 前在 CHC 还车。还车前加满油并拍照，留好还车凭证。',
-          '靠左行驶，只在有标示的停车位或观景台停车。Budget 禁止驶入 Glenorchy–Paradise Road，走完湖岸步道就沿原路回程。前往 Lake Pukaki 时沿铺装的 SH8 行驶。',
+          '靠左行驶，只在有标示的停车位或观景台停车。Budget 禁止驶入 Ball Hutt Road 和 Glenorchy–Paradise Road，走完湖岸步道就沿原路回程。前往 Lake Pukaki 时沿铺装的 SH8 行驶。',
           '先核对书面租约和路况。Mangatepopo 碎石路无法通行时改走 Silica Rapids Walk。Crown Range 无法通行时经 Cromwell 前往 Wānaka。',
         ],
         sourceIds: ['road-conditions', 'doc-soda-springs', 'doc-silica-rapids'],
@@ -2220,7 +2524,7 @@ const trip = {
         title: '镇内接驳与景区停车',
         points: [
           '在 Queenstown 先把租车留在 TOP 10，再搭接驳或出租车进镇。Gibbston Valley 套票含镇中心与酒庄之间的往返巴士，品酒后搭车回住处。',
-          'Mangatepopo 停车限 4 小时，DOC 步道预约不保留车位。两条短途徒步都原路或绕环线回到停车场，途中自行开车换起点。',
+          'Soda Springs 双人登记已确认。Mangatepopo 停车限 4 小时，车位先到先得。两条短途徒步都原路或绕环线回到停车场，途中自行开车换起点。',
           '出发前查看 Milford Road 路况。Milford Sound 近码头停车按每小时 NZ$10 预留约 NZ$40，再留出步行到码头的时间。White Horse Hill 和 Tasman Valley 按每半小时 NZ$2.50 估算，现场以标牌为准。',
         ],
         sourceIds: [
@@ -2275,14 +2579,6 @@ const trip = {
       { id: 'north-island-driver', label: 'Budget · 北岛第二驾驶人', minimum: 20, note: '在 AKL 柜台登记时核对费用。' },
       { id: 'south-island-driver', label: 'Budget · 南岛第二驾驶人', minimum: 28.75, note: '在 ZQN 柜台登记时核对费用。' },
       { id: 'wai-o-tapu', label: 'Wai-O-Tapu', minimum: 103.12, note: '到场刷卡购票，含 Lady Knox Geyser。' },
-      { id: 'te-puia', label: 'Te Puia · Te Rā + Haka', minimum: 284, note: '待确认中午场次后预订。' },
-      {
-        id: 'kiwi-park',
-        label: 'Kiwi Park',
-        minimum: 141.32,
-        note: '双人标准门票，含 Kiwi Encounter 和 Conservation Show，待预订。',
-      },
-      { id: 'skyline', label: 'Skyline Gondola + Luge', minimum: 212, note: '双人各六次 Luge，待预订。' },
       { id: 'wanaka-kayaks', label: 'Lake Wānaka Kayak Hire', minimum: 70, note: '双人租用一小时，视当天风浪和余位决定。' },
       { id: 'food', label: '餐饮', minimum: 3600, note: '每人每天 NZ$120，共 15 天，含 Rātā 晚餐。' },
       { id: 'fuel', label: '燃油', minimum: 480 },
@@ -2295,11 +2591,36 @@ const trip = {
     ],
     notes: [
       '两人共同行程从 2 月 7 日至 21 日。所有机票（含 NZ635）、签证、入境相关征费和旅行保险另计。',
-      '四笔住宿与两段 Budget 租车按 NZ$1 ≈ CNY 3.5877 折算。租车按实付金额换算，合计后再四舍五入，分项相加可能相差一分。南岛订单的 CNY 516 差额待核对。',
+      '四笔住宿与两段 Budget 租车按 NZ$1 ≈ CNY 3.5877 折算。租车按实付金额换算，合计后再四舍五入，分项相加可能相差一分。南岛租车凭证显示柜台应付的基本租金为 NZ$0，另核对押金及增购项目。',
       '两段租车的第二驾驶人费用为估算。临时增加的接驳、改订及备用路线费用另计。',
     ],
   },
   sources: [
+    { id: 'auckland-reo', label: 'Auckland NZ · A guide to te reo Māori', url: 'https://www.aucklandnz.com/inspire/te-reo-maori-guide' },
+    { id: 'island-north', label: 'Te Aka · Te Ika-a-Māui', url: 'https://maoridictionary.co.nz/search?keywords=north+island' },
+    { id: 'island-south', label: 'Te Aka · Te Waipounamu', url: 'https://maoridictionary.co.nz/search?keywords=south+island' },
+    { id: 'waitomo-name', label: 'Waitomo Caves · About Waitomo', url: 'https://www.waitomo.com/discover/more/about-waitomo' },
+    { id: 'titiwai', label: 'Museum of New Zealand Te Papa Tongarewa · Titiwai', url: 'https://blog.tepapa.govt.nz/2021/09/07/glow-worms-in-permanent-lockdown-long-enough-for-evolution-to-show/' },
+    { id: 'waimarino', label: 'Visit Ruapehu · Waimarino', url: 'https://www.visitruapehu.com/explore-the-region/towns-villages/waimarino' },
+    { id: 'huka-name', label: 'Love Taupō · Huka Falls', url: 'https://www.lovetaupo.com/en/plan/recommended-itineraries/family-holiday-for-everyone/' },
+    { id: 'wai-story', label: 'Ngāti Tahu–Ngāti Whaoa · Wai-O-Tapu', url: 'https://www.waiotapu.co.nz/our-story/' },
+    { id: 'te-puia-arts', label: 'Te Puia · New Zealand Māori Arts and Crafts Institute', url: 'https://www.tepuia.com/nz-maori-arts-crafts/' },
+    { id: 'wanaka-settlement', label: 'Wānaka History · Pembroke Park', url: 'https://www.wanakahistory.org/stories/pembroke-park-a-history' },
+    { id: 'southern-names', label: 'Queenstown Lakes District Council · Māori community', url: 'https://www.qldc.govt.nz/community/maori-community' },
+    { id: 'whakatipu', label: 'Queenstown Airport · Whakatipu Waimāori', url: 'https://www.queenstownairport.co.nz/webcams-weather/' },
+    { id: 'whakatipu-story', label: 'DOC · Queenstown / Wakatipu', url: 'https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/queenstown-area/' },
+    { id: 'fiordland-names', label: 'Ngāi Tahu · Te Rua-o-te-Moko', url: 'https://ngaitahu.iwi.nz/opportunities-and-resources/publications/te-karaka/haerengathree-weeks-te-rua-o-te-moko/' },
+    { id: 'piopiotahi', label: 'Ngāi Tahu · Reimagining Piopiotahi', url: 'https://ngaitahu.iwi.nz/opportunities-and-resources/publications/te-karaka/reimagining-piopiotahi/' },
+    { id: 'waitaki-names', label: 'Kā Huru Manu · Waitaki', url: 'https://kahurumanu.co.nz/ka-ara-tawhito/waitaki/' },
+    { id: 'haupapa', label: 'Ngāi Tahu · Talking Maunga', url: 'https://ngaitahu.iwi.nz/opportunities-and-resources/publications/te-karaka/talking-maunga-tk81/' },
+    { id: 'respect-aoraki', label: 'Ngāi Tahu · Respecting Aoraki, a tipuna mauka', url: 'https://ngaitahu.iwi.nz/opportunities-and-resources/publications/te-karaka/respecting-aoraki-a-tipuna-mauka/' },
+    { id: 'maori-sky', label: 'Ngāi Tahu · Written in the stars', url: 'https://ngaitahu.iwi.nz/opportunities-and-resources/publications/te-karaka/written-in-the-stars-tk83/' },
+    { id: 'otakaro', label: 'Christchurch City Libraries · Ōtākaro', url: 'https://my.christchurchcitylibraries.com/ti-kouka-whenua/otakaro/' },
+    { id: 'reo-phrases', label: 'Christchurch City Libraries · Beginner’s kete', url: 'https://my.christchurchcitylibraries.com/beginners-kete-to-learning-basic-maori-language/' },
+    { id: 'tongariro-dark-sky', label: 'Tongariro National Park Villages · Dark Sky', url: 'https://www.nationalpark.co.nz/dark-sky' },
+    { id: 'mackenzie-dark-sky', label: 'Aoraki Mackenzie International Dark Sky Reserve', url: 'https://www.darkskyreserve.org.nz/the-reserve' },
+    { id: 'aoraki-webcam', label: 'The Hermitage · Aoraki / Mount Cook Webcam', url: 'https://www.hermitage.co.nz/webcam?view=Aoraki+Mount+Cook' },
+    { id: 'lodge-deck', label: 'Aoraki Mt Cook Alpine Lodge · Guest lounge and deck', url: 'https://aorakialpinelodge.co.nz/lodge-facilities/' },
     { id: 'palm-court', label: 'Palm Court Motel · Ōtorohanga', url: 'https://www.palm-court.co.nz/' },
     { id: 'ruakuri', label: 'DOC · Ruakuri Bushwalk', url: 'https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/waitomo-area/tracks/ruakuri-bushwalk/' },
     { id: 'black-labyrinth', label: 'Waitomo Caves · Black Labyrinth', url: 'https://www.waitomo.com/black-water-rafting/legendary-black-water-rafting-co-black-labyrinth' },
@@ -2391,6 +2712,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/huka-falls.webp',
       alt: 'Huka Falls 的蓝绿色河水从岩石间倾泻而下，瀑底溅起白色水沫。',
       title: 'Huka Falls',
+      localName: { text: 'Te Waiheke o Huka', language: 'mi' },
       caption: 'Waikato River 冲出狭窄岩槽，蓝绿色的水流在 Huka Falls 下翻成白浪。',
       dayDate: '2027-02-09',
     },
@@ -2455,6 +2777,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/queenstown-gardens.webp',
       alt: 'Lake Wakatipu 对岸是 Queenstown Gardens 的密林，深色山脊隐在低云下。',
       title: 'Queenstown Gardens',
+      localName: { text: 'Te Kararo', language: 'mi' },
       caption: '隔着湖湾望向 Queenstown Gardens，沿岸的树梢衬着云下的山脊。',
       dayDate: '2027-02-12',
       optional: true,
@@ -2472,6 +2795,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/te-anau-lakefront.webp',
       alt: 'Te Anau 南侧的湖岸绿树之间露出蓝色湖面和对岸云雾缭绕的山峰。',
       title: 'Te Anau Lakefront',
+      localName: { text: 'Te Ana-au', language: 'mi' },
       caption: '从 Te Anau 南侧的湖岸望向湖对面的 Fiordland 群山。',
       dayDate: '2027-02-13',
     },
@@ -2496,6 +2820,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/milford-sound.webp',
       alt: '从岸边眺望 Milford Sound，Mitre Peak 耸立在峡湾水面上。',
       title: 'Milford Sound',
+      localName: { text: 'Piopiotahi', language: 'mi' },
       caption: '从岸边望见 Mitre Peak。当天沿 Milford Road 前往码头，再从水面看这片峡湾。',
       dayDate: '2027-02-14',
     },
@@ -2545,6 +2870,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/lindis-pass.webp',
       alt: '公路穿过 Lindis Pass，沿着金色草坡弯入群山之间。',
       title: 'Lindis Pass Lookout',
+      localName: { text: 'Ōmakō', language: 'mi' },
       caption: 'State Highway 8 沿金色草坡转弯，穿过 Lindis Pass 的山口。',
       dayDate: '2027-02-17',
     },
@@ -2553,6 +2879,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/lake-pukaki.webp',
       alt: 'Lake Pukaki 的浅蓝色水面延伸到雪山脚下，远处是 Aoraki / Mount Cook。',
       title: 'Lake Pukaki',
+      localName: { text: 'Pūkaki', language: 'mi' },
       caption: '越过 Lake Pukaki 的蓝色水面向北望，Aoraki / Mount Cook 从群山中升起。',
       dayDate: '2027-02-17',
     },
@@ -2569,6 +2896,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/tasman-glacier-aerial.webp',
       alt: '从空中俯瞰 Southern Alps 的积雪山峰，Tasman Glacier 在右侧山谷里向下延伸。',
       title: 'Tasman Glacier 空中视角',
+      localName: { text: 'Haupapa', language: 'mi' },
       caption: '从空中看 Tasman Glacier 沿山谷延伸，右侧的冰面和下方灰色的冰碛清晰可辨。',
       dayDate: '2027-02-18',
     },
@@ -2610,6 +2938,7 @@ const trip = {
       image: '/images/trips/new-zealand-2027/christchurch-avon.webp',
       alt: 'Avon River 流经 Christchurch Botanic Gardens，岸边长着树木和低垂的草丛。',
       title: 'Avon River',
+      localName: { text: 'Ōtākaro', language: 'mi' },
       caption: 'Avon River 流过 Christchurch Botanic Gardens，岸边的树影映在水面上。',
       dayDate: '2027-02-20',
       optional: true,
@@ -2619,17 +2948,17 @@ const trip = {
     {
       id: 'ruakuri-cave',
       name: 'Ruakuri Cave',
-      introduction: '坐进浮圈，水声一下子离耳朵很近。跟着向导漂过暗处，等眼睛适应黑暗再抬头，洞顶一簇簇蓝绿色的小光点就是萤火虫。水在动，头顶的光也像在缓缓后退。',
+      introduction: 'Waitomo 的 wai 是水，tomo 是洞口。坐进浮圈，水声一下子离耳朵很近。跟着向导漂过暗处，等眼睛适应黑暗再抬头，洞顶一簇簇蓝绿色的小光点就是萤火虫。水在动，头顶的光也像在缓缓后退。',
       photoIds: ['ruakuri-cave'],
-      sourceIds: ['black-labyrinth'],
+      sourceIds: ['waitomo-name', 'black-labyrinth'],
       visitNote: 'Black Labyrinth Tubing 全程约 3 小时，途中禁止自行拍照或录像。照片里的钟乳石取自洞内步行游览区，漂流会走另一条路线。',
     },
     {
       id: 'mangatepopo-valley',
       name: 'Mangatepopo Valley',
-      introduction: '沿溪往 Soda Springs 走，试着从山坡的颜色读出熔岩的年纪。Ngauruhoe 山脚近黑的岩流上几乎寸草不生，较老的岩面已经长出一片片绿。到了冷泉边，夏天还有机会看见黄白相间的野花。',
+      introduction: '沿溪往 Soda Springs 走，试着从山坡的颜色读出熔岩的年纪。Ngāuruhoe 山脚近黑的岩流上几乎寸草不生，较老的岩面已经长出一片片绿。到了冷泉边，夏天还有机会看见黄白相间的野花。',
       photoIds: ['mangatepopo-valley'],
-      sourceIds: ['doc-soda-springs'],
+      sourceIds: ['waimarino', 'doc-soda-springs'],
       visitNote: '从 Mangatepopo Car Park 到 Soda Springs 原路往返约 6 公里、2 小时，在山谷低处折返。',
     },
     {
@@ -2643,9 +2972,10 @@ const trip = {
     {
       id: 'huka-falls',
       name: 'Huka Falls',
+      localName: { text: 'Te Waiheke o Huka', language: 'mi' },
       introduction: '还没看见落差，轰鸣声就先到了。上游近百米宽的 Waikato River 被挤进约 15 米宽的岩槽，蓝绿色急流一路翻白，最后跌下约 11 米，在宽阔的下游摊成一把白扇。',
       photoIds: ['huka-falls'],
-      sourceIds: ['huka-falls'],
+      sourceIds: ['wai-story', 'huka-falls'],
       visitNote: '先在桥上迎着来水看窄槽，再到下游观景点回望瀑布，两个角度刚好看全这股水的去向。',
     },
     {
@@ -2653,8 +2983,8 @@ const trip = {
       name: 'Champagne Pool',
       introduction: '风把蒸汽掀开的几秒钟，最容易看清 Champagne Pool 的颜色。蓝绿色池水边缘绕着一圈橙色矿物沉积，水面细小的气泡一直往上冒。隔着栈道看似平静，池水却有约 74°C。',
       photoIds: ['wai-o-tapu'],
-      visitNote: '沿 Wai-O-Tapu 短环线看主池。若要加看 Lady Knox Geyser，需在 09:45 前到单独入口停好车。时间紧就跳过演示，留足前往 Te Puia 的时间。',
-      sourceIds: ['wai-o-tapu'],
+      visitNote: 'Wai-O-Tapu 意为“神圣的水”。沿短环线先看主池。若要加看 Lady Knox Geyser，需在 09:45 前到单独入口停好车。时间紧就跳过演示，留足前往 Te Puia 的时间。',
+      sourceIds: ['wai-story', 'wai-o-tapu'],
     },
     {
       id: 'te-puia-pohutu',
@@ -2662,7 +2992,7 @@ const trip = {
       introduction: '在地热谷里，先看白汽从岩缝间涌出，再等 Pōhutu Geyser 自己决定何时喷水。跟着 Māori 向导参观工艺学校时，记住一两处木雕纹样。走进雕花的 Te Aronui a Rua 会堂看 Haka 时，再找找它们出现在哪里。',
       photoIds: ['te-puia-pohutu'],
       sourceIds: ['te-puia'],
-      visitNote: '计划 11:45 报到，12:00 开始 Te Rā + Haka，13:30 看 Haka。喷泉的节奏随地热活动而变，14:00 要准时离开，给 Auckland Airport 还车留足时间。',
+      visitNote: 'Pōhutu 的喷发节奏随地热活动而变，跟着向导走，别为了等下一次喷发错过 Haka。',
     },
     {
       id: 'kiwi-park',
@@ -2678,7 +3008,7 @@ const trip = {
       introduction: 'Gondola 爬升约 480 米，Queenstown Gardens 慢慢缩成伸进湖里的一小片深绿。到了 Bob’s Peak，顺着半岛往对岸看，The Remarkables 锯齿般的山脊几乎横贯整个视野。',
       photoIds: ['skyline-queenstown'],
       sourceIds: ['skyline'],
-      visitNote: '计划 16:15 到山脚，17:00 开始玩 Luge，目标六趟。若排队太久就少滑几趟，19:00 前排队下山，争取 19:45 到 Rātā 赴 20:00 的晚餐。',
+      visitNote: '从 Kiwi Park 出来沿 Brecon Street 走到山脚站。记得在第一趟 Luge 前留一点时间看湖，排队下山前再看一眼光线的变化。',
     },
     {
       id: 'bennetts-bluff',
@@ -2706,10 +3036,11 @@ const trip = {
     {
       id: 'queenstown-gardens',
       name: 'Queenstown Gardens',
+      localName: { text: 'Te Kararo', language: 'mi' },
       introduction: '从镇中心沿湖走进半岛，树隙之间一会儿是码头和房顶，一会儿只剩 Lake Wakatipu 和一整排山。走到半岛转弯处回头看，刚才还热闹的街区已经退到湖湾对面。',
       photoIds: ['queenstown-gardens'],
       visitNote: '从 Gibbston Valley 搭车回到镇上后，若还想走走，就沿湖去看昨天从 Bob’s Peak 俯瞰的那片树林。时间紧时，在湖湾边散一小段步就好。',
-      sourceIds: ['queenstown-gardens-trail'],
+      sourceIds: ['southern-names', 'queenstown-gardens-trail'],
       optional: true,
     },
     {
@@ -2722,10 +3053,11 @@ const trip = {
     {
       id: 'te-anau-lakefront',
       name: 'Te Anau Lakefront',
+      localName: { text: 'Te Ana-au', language: 'mi' },
       introduction: '站在码头边，近处一道道细浪把木桩的倒影切成短线，远处是 Fiordland 连绵的山。云低的时候，留意山腰的明暗变化，常常一阵风就露出另一层山脊。',
       photoIds: ['te-anau-lakefront'],
       visitNote: '沿湖朝 Te Anau Bird Sanctuary 方向慢慢走，累了随时折返。明早要早起走 Milford Road。',
-      sourceIds: ['fiordland-te-anau'],
+      sourceIds: ['fiordland-names', 'fiordland-te-anau'],
     },
     {
       id: 'eglinton-valley',
@@ -2746,9 +3078,10 @@ const trip = {
     {
       id: 'milford-sound',
       name: 'Milford Sound',
+      localName: { text: 'Piopiotahi', language: 'mi' },
       introduction: '岸上看 Mitre Peak，尖顶像从水面一笔画上去。船驶进峡湾，得仰起头才能跟到岩壁顶端。Stirling Falls 从高处的悬谷直落约 146 米，快到水面时，整束白水已经散成了雾。',
       photoIds: ['milford-sound', 'stirling-falls'],
-      sourceIds: ['milford-cruise'],
+      sourceIds: ['piopiotahi', 'milford-cruise'],
       visitNote: '12:45 前到 Visitor Terminal 正门左侧的 RealNZ 柜台领取登船牌，13:05 开船。雨天留意岩壁间临时出现的细瀑布，上甲板穿好防水外层。',
     },
     {
@@ -2787,18 +3120,20 @@ const trip = {
     {
       id: 'lindis-pass',
       name: 'Lindis Pass Lookout',
+      localName: { text: 'Ōmakō', language: 'mi' },
       introduction: '离开湖区，树木渐渐稀了，整片山坡覆着金黄的丛生草。站在 Lindis Pass Lookout 看一会儿，风吹动近处的草，远处的云影慢慢爬过山脊，光秃秃的坡面也有了层次。',
       photoIds: ['lindis-pass'],
-      sourceIds: ['road-conditions'],
+      sourceIds: ['waitaki-names', 'road-conditions'],
       visitNote: '从指定停车区把弯曲的 SH8 一起拍进去。等一辆车经过，就能看出这片山有多大。',
     },
     {
       id: 'lake-pukaki',
       name: 'Lake Pukaki',
+      localName: { text: 'Pūkaki', language: 'mi' },
       introduction: '湖水的蓝里像掺了一点牛奶。冰川磨碎岩石，融水把极细的岩粉带进湖里，悬浮的颗粒散射光线，才有了这种不透明的蓝。沿湖望向北端，云散时能看见 Aoraki / Mount Cook。',
       photoIds: ['lake-pukaki'],
       visitNote: '在指定停车处取景。山顶若还在云里，先把近岸的石头和湖水放在一起，颜色的反差就很鲜明。',
-      sourceIds: ['mackenzie-lake-pukaki'],
+      sourceIds: ['waitaki-names', 'mackenzie-lake-pukaki'],
     },
     {
       id: 'tasman-glacier-view',
@@ -2811,9 +3146,10 @@ const trip = {
     {
       id: 'tasman-glacier-aerial',
       name: 'Tasman Glacier 空中视角',
+      localName: { text: 'Haupapa', language: 'mi' },
       introduction: '从空中看，Tasman Glacier 像一条夹在深色山脊之间的白河。落到冰面，刚才平滑的白色才显出起伏，有深深浅浅的冰槽，也可能有一小汪透蓝的融水。停下脚步，听听冰爪咬进冰面的声音。',
       photoIds: ['tasman-glacier-aerial'],
-      sourceIds: ['tasman-heli-hike'],
+      sourceIds: ['haupapa', 'tasman-heli-hike'],
       visitNote: '当天早上先向 Mt Cook Glacier Guiding 确认天气，08:25 前到 Mount Cook Airport 报到。预订时段为 08:45–11:45，飞行路线和冰上活动范围随天气与冰况调整。',
     },
     {
@@ -2838,7 +3174,7 @@ const trip = {
       introduction: '沿 Lake Tekapo 岸边走，灰褐色的石墙和湖滩上的卵石几乎融在一起，只有尖尖的屋顶从蓝色湖面前探出来。Church of the Good Shepherd 为纪念早年来到 Mackenzie 地区的开拓者而建，今天仍有人在这里做礼拜。',
       photoIds: ['lake-tekapo'],
       visitNote: '从公共湖岸就能看见教堂和远山。遇上礼拜或仪式，在外面安静散步，按现场安排参观。',
-      sourceIds: ['good-shepherd'],
+      sourceIds: ['maori-sky', 'good-shepherd'],
     },
     {
       id: 'mount-john',
@@ -2852,11 +3188,12 @@ const trip = {
     {
       id: 'christchurch-avon',
       name: 'Avon River',
-      introduction: '在 Christchurch Botanic Gardens 一带，Avon River / Ōtākaro 绕着草坪缓缓拐弯。树影一直垂到水面，偶尔有平底船撑过，倒影便从船头向两边分开。走过几天冰川和山谷，最后这一段水声格外轻。',
+      localName: { text: 'Ōtākaro', language: 'mi' },
+      introduction: '在 Christchurch Botanic Gardens 一带，Avon River 绕着草坪缓缓拐弯。树影一直垂到水面，偶尔有平底船撑过，倒影便从船头向两边分开。Ōtākaro 有“玩耍的地方”的意思。从前大人在河畔采集食物，孩子们就在岸边玩耍。',
       photoIds: ['christchurch-avon'],
       optional: true,
       visitNote: '入住后若还有时间，再搭车进城，从花园沿河往 New Regent Street 散步。抵达较晚就留在住处休息。',
-      sourceIds: ['christchurch-avon-guide'],
+      sourceIds: ['otakaro', 'christchurch-avon-guide'],
     },
   ],
 } satisfies Trip;

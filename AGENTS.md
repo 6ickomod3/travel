@@ -114,6 +114,13 @@ Keep the implementation contracts below aligned with that guide.
   generates a self-contained, printable HTML day sheet with inline styles,
   coordinates, separate alternatives and any field guide sections marked
   `offline`. See [road guides](docs/content-workflow.md#road-guides).
+  Optional `countryLocalName` and chapter `localName` use `TripLocalName`.
+  Keep optional `roadGuide.photoWindows` separate from the main itinerary.
+  Show the actual local viewing date for overnight outings and derive
+  the recommended links in Preparations from those windows.
+- Optional `TripDay.languageNote` pairs a language-tagged term with a gloss,
+  local context and `sourceIds`. Show it after the daily introduction and
+  include it and any photo windows on the standalone day sheet.
 - Optional `TripDay.weather` references sourced `Trip.places` through
   `locations: [{ placeId, label? }]` and records an explicit IANA `timeZone`.
   Use the day's exact destination-local date. The first location supplies a
