@@ -2320,3 +2320,13 @@ when a source explicitly resolves or changes a decision.
   and the firsthand account of the ceremony and shrine visit. It refers to
   the travel companion generically. The approved scope is the November 15
   text. The original recollection stays in ignored local storage.
+- December 30, 2026: the owner requested publication of the text edition
+  of the Japan recap. The public snapshot adds November 16–21 from the
+  edited daily accounts and incorporates the owner's transport corrections
+  for November 13–14. It removes the two resolved verification notes and
+  preserves the remembered tram number as a recollection. The nine entries
+  include stop lists and Google Maps links to public places. They retain
+  generic references to the travelers and omit personal names, postcard
+  destinations and the photo reminder. The original plan, trip status and
+  collection links are unchanged. Private sources, photos and videos remain
+  outside the release.
